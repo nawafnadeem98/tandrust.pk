@@ -20,6 +20,7 @@ import {
   BookOpen,
   HeartPulse,
 } from "lucide-react";
+import HeroSearch from "@/components/ui/HeroSearch";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60; // Revalidate every minute
@@ -147,24 +148,8 @@ export default async function HomePage() {
                 Explore trusted health information, discover verified healthcare services, and make informed decisions about your wellbeing across Pakistan.
               </p>
 
-              {/* Large Functional Search Field */}
-              <div className="bg-white p-2 rounded-2xl shadow-lg border border-brand-border/80 flex flex-col sm:flex-row gap-2">
-                <form action="/health" method="GET" className="flex-1 flex items-center px-3 py-2">
-                  <Search className="w-5 h-5 text-brand-teal mr-2 flex-shrink-0" />
-                  <input
-                    type="text"
-                    name="q"
-                    placeholder="Search symptoms, conditions, medicines, doctors..."
-                    className="w-full bg-transparent text-sm text-brand-text placeholder-brand-muted focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="ml-2 px-5 py-2.5 bg-brand-teal hover:bg-brand-teal-dark text-white rounded-xl text-sm font-semibold shadow-sm transition-all"
-                  >
-                    Search
-                  </button>
-                </form>
-              </div>
+              {/* Large Functional Multi-Category Search Field */}
+              <HeroSearch />
 
               {/* Quick Suggestion Pills */}
               <div className="flex flex-wrap items-center gap-2 text-xs text-brand-muted pt-1">

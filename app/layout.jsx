@@ -2,6 +2,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
+import EmergencyFloatingButton from "@/components/ui/EmergencyFloatingButton";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 
@@ -41,6 +42,7 @@ export default function RootLayout({ children }) {
             <main id="main-content" className="flex-1">
               {children}
             </main>
+            <EmergencyFloatingButton />
             <Footer />
           </AuthProvider>
         </LanguageProvider>
