@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --brand-teal: #087F68;
+    --brand-teal-dark: #056653;
+    --brand-navy: #12304A;
+    --brand-blue: #2878B5;
+    --brand-mint: #EAF7F3;
+    --brand-pale-blue: #EFF6FB;
+    --brand-bg: #F7FAFC;
+    --brand-card: #FFFFFF;
+    --brand-text: #183042;
+    --brand-muted: #5B6B78;
+    --brand-border: #DCE6EB;
+    --brand-success: #197548;
+    --brand-warning: #946200;
+    --brand-error: #B42318;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color: var(--brand-text);
+    background-color: var(--brand-bg);
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Accessible focus indicators */
+  *:focus-visible {
+    outline: 2px solid var(--brand-teal);
+    outline-offset: 2px;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Urdu font rendering */
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', Arial, sans-serif;
+  line-height: 1.8;
+}
