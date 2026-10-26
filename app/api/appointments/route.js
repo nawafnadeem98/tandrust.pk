@@ -254,6 +254,30 @@ export async function PATCH(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
+    if (action === "CONFIRM") {
+      const updated = await prisma.appointment.update({
+        where: { id: appointmentId },
+        data: { status: "CONFIRMED" },
+      });
+      return NextResponse.json({
+        success: true,
+        message: "Appointment confirmed successfully",
+        appointment: updated,
+      });
+    }
+
+    if (action === "COMPLETE") {
+      const updated = await prisma.appointment.update({
+        where: { id: appointmentId },
+        data: { status: "COMPLETED" },
+      });
+      return NextResponse.json({
+        success: true,
+        message: "Consultation marked as completed",
+        appointment: updated,
+      });
+    }
+
     if (action === "CANCEL") {
       const updated = await prisma.appointment.update({
         where: { id: appointmentId },

@@ -13,6 +13,7 @@ import {
   BookOpen,
   Share2,
 } from "lucide-react";
+import ArticleToolbar from "@/components/health/ArticleToolbar";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -101,6 +102,14 @@ export default async function ConditionDetailPage({ params }) {
           </div>
         </div>
       </header>
+
+      {/* Interactive Article Toolbar (Font resize, Text-to-Speech audio, Save bookmark, Print) */}
+      <ArticleToolbar
+        title={condition.name}
+        articleId={condition.id}
+        articleType="CONDITION"
+        textContent={`${condition.name}. Overview: ${condition.overview}. Common symptoms: ${condition.symptoms}. Prevention and care: ${condition.selfCare || condition.treatment}`}
+      />
 
       {/* URGENT CARE WARNING STRIP (When to seek immediate emergency care) */}
       {condition.whenUrgent && (

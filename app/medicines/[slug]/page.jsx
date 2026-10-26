@@ -12,6 +12,7 @@ import {
   AlertOctagon,
   Sparkles,
 } from "lucide-react";
+import ArticleToolbar from "@/components/health/ArticleToolbar";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -92,6 +93,14 @@ export default async function MedicineDetailPage({ params }) {
           </span>
         </div>
       </header>
+
+      {/* Interactive Article Toolbar */}
+      <ArticleToolbar
+        title={`${medicine.name} (${medicine.genericName})`}
+        articleId={medicine.id}
+        articleType="MEDICINE"
+        textContent={`${medicine.name}, generic ingredient ${medicine.genericName}. Indicated for: ${medicine.uses}. Dosage instructions: ${medicine.dosage}. Common side effects: ${medicine.sideEffects}`}
+      />
 
       {/* DRAP Safety Warning */}
       <div className="bg-red-50 border-2 border-red-200 rounded-3xl p-6 space-y-3">

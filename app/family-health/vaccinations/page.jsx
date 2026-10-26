@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Baby, ShieldCheck, ChevronRight, PhoneCall } from "lucide-react";
+import VaccineCalculator from "@/components/family/VaccineCalculator";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -44,6 +45,9 @@ export default async function VaccinationsSchedulePage() {
           </a>
         </div>
       </div>
+
+      {/* Interactive Child Vaccination Due Date Calculator */}
+      <VaccineCalculator />
 
       <div className="space-y-4">
         <h2 className="text-xl font-bold text-brand-navy">Complete EPI Schedule</h2>

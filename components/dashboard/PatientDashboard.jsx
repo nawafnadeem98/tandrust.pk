@@ -42,6 +42,23 @@ export default function PatientDashboard() {
   const [showFamilyModal, setShowFamilyModal] = useState(false);
   const [familyForm, setFamilyForm] = useState({ name: "", relationship: "Child", gender: "Male", bloodGroup: "B+", notes: "" });
 
+  const [profileForm, setProfileForm] = useState({
+    name: "",
+    phone: "",
+    city: "Lahore",
+    province: "Punjab",
+    gender: "Male",
+    bloodGroup: "B+",
+    address: "",
+    emergencyContact: "",
+    allergies: "",
+    chronicConditions: "",
+    notificationEmail: true,
+    notificationSms: false,
+  });
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileSuccess, setProfileSuccess] = useState(false);
+
   useEffect(() => {
     if (!authLoading && !user) {
       router.push("/login?redirect=/my-account");
@@ -49,6 +66,20 @@ export default function PatientDashboard() {
     }
 
     if (user) {
+      setProfileForm({
+        name: user.name || "",
+        phone: user.phone || "",
+        city: user.city || "Lahore",
+        province: user.province || "Punjab",
+        gender: user.profile?.gender || "Male",
+        bloodGroup: user.profile?.bloodGroup || "B+",
+        address: user.profile?.address || "",
+        emergencyContact: user.profile?.emergencyContact || "",
+        allergies: user.profile?.allergies || "",
+        chronicConditions: user.profile?.chronicConditions || "",
+        notificationEmail: user.profile?.notificationEmail ?? true,
+        notificationSms: user.profile?.notificationSms ?? false,
+      });
       fetchDashboardData();
     }
   }, [user, authLoading, router]);
@@ -123,6 +154,30 @@ export default function PatientDashboard() {
       }
     } catch (e) {
       alert("Error adding family member");
+    }
+  };
+
+  const handleSaveProfile = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    setProfileSuccess(false);
+    try {
+      const res = await fetch("/api/patient/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(profileForm),
+      });
+      if (res.ok) {
+        setProfileSuccess(true);
+        setTimeout(() => setProfileSuccess(false), 4000);
+      } else {
+        const d = await res.json();
+        alert(d.error || "Failed to save profile");
+      }
+    } catch (e) {
+      alert("Failed to update profile settings");
+    } finally {
+      setSavingProfile(false);
     }
   };
 
@@ -475,40 +530,198 @@ export default function PatientDashboard() {
           {/* TAB 6: SETTINGS */}
           {activeTab === "settings" && (
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-6">
-              <h2 className="text-lg font-bold text-brand-navy border-b border-brand-border pb-4">
-                Profile & Privacy Preferences
-              </h2>
-              <div className="space-y-4 text-xs">
+              <div className="border-b border-brand-border pb-4 flex items-center justify-between">
                 <div>
-                  <label className="font-semibold text-brand-navy block mb-1">Email</label>
-                  <input
-                    type="text"
-                    disabled
-                    value={user.email}
-                    className="w-full p-2.5 bg-slate-100 rounded-xl border border-brand-border text-slate-600"
-                  />
-                </div>
-                <div>
-                  <label className="font-semibold text-brand-navy block mb-1">Full Name</label>
-                  <input
-                    type="text"
-                    disabled
-                    value={user.name}
-                    className="w-full p-2.5 bg-slate-100 rounded-xl border border-brand-border text-slate-600"
-                  />
-                </div>
-                <div className="pt-4 border-t border-brand-border">
-                  <h3 className="font-bold text-brand-error mb-1">Permanent Account Deletion</h3>
-                  <p className="text-slate-500 mb-3">
-                    Under Pakistani data protection guidelines, you can request the full removal of your health history and account.
+                  <h2 className="text-lg font-bold text-brand-navy">
+                    Health Profile & Personal Information
+                  </h2>
+                  <p className="text-xs text-brand-muted">
+                    Keep your clinical and emergency contact details updated for doctors and emergency services.
                   </p>
+                </div>
+                {profileSuccess && (
+                  <span className="text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-xl flex items-center gap-1 border border-emerald-300">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Profile Saved</span>
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveProfile} className="space-y-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Email (Registered ID)</label>
+                    <input
+                      type="text"
+                      disabled
+                      value={user.email}
+                      className="w-full p-2.5 bg-slate-100 rounded-xl border border-brand-border text-slate-500 font-mono"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Full Legal Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Contact Phone Number</label>
+                    <input
+                      type="tel"
+                      placeholder="+92 300 1234567"
+                      value={profileForm.phone}
+                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="font-semibold text-brand-navy block mb-1">Blood Group</label>
+                      <select
+                        value={profileForm.bloodGroup}
+                        onChange={(e) => setProfileForm({ ...profileForm, bloodGroup: e.target.value })}
+                        className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      >
+                        {["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].map((bg) => (
+                          <option key={bg} value={bg}>{bg}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="font-semibold text-brand-navy block mb-1">Gender</label>
+                      <select
+                        value={profileForm.gender}
+                        onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}
+                        className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      >
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">City in Pakistan</label>
+                    <input
+                      type="text"
+                      value={profileForm.city}
+                      onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      placeholder="Lahore / Karachi / Islamabad"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Province / Territory</label>
+                    <input
+                      type="text"
+                      value={profileForm.province}
+                      onChange={(e) => setProfileForm({ ...profileForm, province: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      placeholder="Punjab / Sindh / KP / Balochistan"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-semibold text-brand-navy block mb-1">Residential Address</label>
+                  <input
+                    type="text"
+                    value={profileForm.address}
+                    onChange={(e) => setProfileForm({ ...profileForm, address: e.target.value })}
+                    className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                    placeholder="House / Street / Sector / DHA / Gulshan"
+                  />
+                </div>
+
+                <div>
+                  <label className="font-semibold text-brand-navy block mb-1">
+                    Emergency Contact (Name, Relation & Phone)
+                  </label>
+                  <input
+                    type="text"
+                    value={profileForm.emergencyContact}
+                    onChange={(e) => setProfileForm({ ...profileForm, emergencyContact: e.target.value })}
+                    className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                    placeholder="e.g. Zainab Usman (Wife) - +92 300 7654321"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Known Drug or Food Allergies</label>
+                    <textarea
+                      rows="2"
+                      value={profileForm.allergies}
+                      onChange={(e) => setProfileForm({ ...profileForm, allergies: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      placeholder="e.g. Penicillin, Sulfa, Peanuts (or None)"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-semibold text-brand-navy block mb-1">Chronic Medical Conditions</label>
+                    <textarea
+                      rows="2"
+                      value={profileForm.chronicConditions}
+                      onChange={(e) => setProfileForm({ ...profileForm, chronicConditions: e.target.value })}
+                      className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
+                      placeholder="e.g. Hypertension, Diabetes Type 2, Asthma"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="notifEmail"
+                      checked={profileForm.notificationEmail}
+                      onChange={(e) => setProfileForm({ ...profileForm, notificationEmail: e.target.checked })}
+                      className="rounded text-brand-teal focus:ring-brand-teal"
+                    />
+                    <label htmlFor="notifEmail" className="font-medium text-brand-navy">
+                      Receive email reminders for appointments
+                    </label>
+                  </div>
+
                   <button
-                    onClick={() => alert("Deletion request registered. Our privacy officer will process your request within 48 hours.")}
-                    className="px-4 py-2 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-xl font-bold"
+                    type="submit"
+                    disabled={savingProfile}
+                    className="px-6 py-2.5 bg-brand-teal hover:bg-brand-teal-dark text-white rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors"
                   >
-                    Request Account Deletion
+                    {savingProfile ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <span>Save Clinical Profile</span>
+                    )}
                   </button>
                 </div>
+              </form>
+
+              <div className="pt-6 border-t border-brand-border">
+                <h3 className="font-bold text-brand-error mb-1">Permanent Account Deletion</h3>
+                <p className="text-slate-500 mb-3 text-xs">
+                  Under Pakistani data protection guidelines, you can request the full removal of your health history and account.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => alert("Deletion request registered. Our privacy officer will process your request within 48 hours.")}
+                  className="px-4 py-2 bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 rounded-xl font-bold text-xs"
+                >
+                  Request Account Deletion
+                </button>
               </div>
             </div>
           )}

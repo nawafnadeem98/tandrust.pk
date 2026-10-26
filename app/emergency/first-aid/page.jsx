@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Heart, ChevronRight, PhoneCall, AlertTriangle, ShieldCheck } from "lucide-react";
+import FirstAidToolkit from "@/components/emergency/FirstAidToolkit";
 
 export const metadata = {
   title: "Basic First Aid Protocols & Action Steps | Sehat Pakistan",
@@ -81,6 +82,9 @@ export default function FirstAidPage() {
           </a>
         </div>
       </div>
+
+      {/* Interactive Metronome & Action Steps Toolkit */}
+      <FirstAidToolkit />
 
       <div className="space-y-6">
         {protocols.map((p) => (
