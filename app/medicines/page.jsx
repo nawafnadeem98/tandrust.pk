@@ -121,14 +121,16 @@ export default async function MedicinesPage({ searchParams }) {
 
       {/* Medicines List */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-navy">
-            Medications {selectedLetter !== "ALL" && `starting with "${selectedLetter}"`}
-          </h2>
-          <span className="text-xs text-brand-muted">
-            {filtered.length} medicine{filtered.length === 1 ? "" : "s"} listed
-          </span>
-        </div>
+        <FadeUpSection>
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold text-brand-navy">
+              Medications {selectedLetter !== "ALL" && `starting with "${selectedLetter}"`}
+            </h2>
+            <span className="text-xs text-brand-muted">
+              {filtered.length} medicine{filtered.length === 1 ? "" : "s"} listed
+            </span>
+          </div>
+        </FadeUpSection>
 
         {filtered.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center border border-brand-border space-y-3">
@@ -142,51 +144,52 @@ export default async function MedicinesPage({ searchParams }) {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <StaggerSection className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((item) => (
-              <Link
-                key={item.id}
-                href={`/medicines/${item.slug}`}
-                className="bg-white rounded-2xl p-6 border border-brand-border hover:border-brand-blue/50 hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-bold text-brand-navy text-lg group-hover:text-brand-blue transition-colors">
-                        {item.name}
-                      </h3>
-                      <p className="text-xs text-brand-muted font-medium mt-0.5">
-                        {item.genericName}
-                      </p>
+              <StaggerItem key={item.id}>
+                <Link
+                  href={`/medicines/${item.slug}`}
+                  className="bg-white rounded-2xl p-6 border border-brand-border hover:border-brand-blue/50 hover:shadow-md transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-bold text-brand-navy text-lg group-hover:text-brand-blue transition-colors">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs text-brand-muted font-medium mt-0.5">
+                          {item.genericName}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
+                          item.prescriptionRequired
+                            ? "bg-purple-100 text-purple-800 border border-purple-200"
+                            : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                        }`}
+                      >
+                        {item.prescriptionRequired ? "Prescription Only" : "Over The Counter"}
+                      </span>
                     </div>
-                    <span
-                      className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-full flex-shrink-0 ${
-                        item.prescriptionRequired
-                          ? "bg-purple-100 text-purple-800 border border-purple-200"
-                          : "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                      }`}
-                    >
-                      {item.prescriptionRequired ? "Prescription Only" : "Over The Counter"}
-                    </span>
+
+                    <div className="mt-3 text-xs text-slate-600 bg-brand-bg p-2.5 rounded-xl border border-brand-border/60">
+                      <span className="font-semibold text-brand-navy">Common Brands: </span>
+                      <span>{item.brandNames}</span>
+                    </div>
+
+                    <p className="text-xs text-brand-muted mt-3 line-clamp-2 leading-relaxed">
+                      {item.approvedUses}
+                    </p>
                   </div>
 
-                  <div className="mt-3 text-xs text-slate-600 bg-brand-bg p-2.5 rounded-xl border border-brand-border/60">
-                    <span className="font-semibold text-brand-navy">Common Brands: </span>
-                    <span>{item.brandNames}</span>
+                  <div className="mt-5 pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs font-semibold text-brand-blue">
+                    <span>View safety & side effects</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
-
-                  <p className="text-xs text-brand-muted mt-3 line-clamp-2 leading-relaxed">
-                    {item.approvedUses}
-                  </p>
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs font-semibold text-brand-blue">
-                  <span>View safety & side effects</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
+                </Link>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerSection>
         )}
       </div>
     </div>

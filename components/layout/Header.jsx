@@ -240,8 +240,9 @@ export default function Header() {
                         <LogOut className="w-3.5 h-3.5" />
                         <span>{t("nav.signOut")}</span>
                       </button>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               ) : (
                 <div className="flex items-center gap-1.5 text-xs font-semibold">
@@ -524,12 +525,17 @@ export default function Header() {
         </div>
 
         {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div
-            className="md:hidden border-t border-brand-border bg-white px-4 pt-3 pb-6 space-y-4 max-h-[80vh] overflow-y-auto animate-in slide-in-from-top duration-200"
-            role="dialog"
-            aria-label="Mobile Navigation"
-          >
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="md:hidden border-t border-brand-border bg-white px-4 pt-3 pb-6 space-y-4 max-h-[80vh] overflow-y-auto overflow-hidden"
+              role="dialog"
+              aria-label="Mobile Navigation"
+            >
             {/* Mobile language & emergency quick dial */}
             <div className="flex items-center justify-between pb-3 border-b border-brand-border">
               <button
@@ -610,8 +616,9 @@ export default function Header() {
                 </div>
               )}
             </div>
-          </div>
-        )}
+          </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       {/* Global Search Modal */}
