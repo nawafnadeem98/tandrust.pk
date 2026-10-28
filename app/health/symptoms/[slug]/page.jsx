@@ -10,6 +10,7 @@ import {
   HeartPulse,
   Stethoscope,
 } from "lucide-react";
+import ClinicalCallout from "@/components/ui/ClinicalCallout";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -76,6 +77,35 @@ export default async function SymptomDetailPage({ params }) {
           {symptom.description}
         </p>
       </header>
+
+      {/* Emergency Callout based on urgency */}
+      {symptom?.urgencyLevel === "EMERGENCY" && (
+        <ClinicalCallout
+          type="emergency"
+          title="Call 1122 immediately"
+          message="These symptoms may indicate a medical emergency. Do not wait — call Rescue 1122 or go to your nearest emergency room right now."
+          ctaText="Call 1122"
+          ctaHref="tel:1122"
+        />
+      )}
+      {symptom?.urgencyLevel === "URGENT" && (
+        <ClinicalCallout
+          type="urgent"
+          title="See a doctor urgently"
+          message="You should see a doctor or visit a clinic today. Do not delay if symptoms are worsening."
+          ctaText="Find Urgent Care"
+          ctaHref="/services/emergency-care"
+        />
+      )}
+      {(!symptom?.urgencyLevel || symptom?.urgencyLevel === "ROUTINE") && (
+        <ClinicalCallout
+          type="info"
+          title="When to seek medical advice"
+          message="If your symptoms persist for more than a few days, worsen, or you are concerned, contact a healthcare provider."
+          ctaText="Find a Doctor"
+          ctaHref="/services/doctors"
+        />
+      )}
 
       {/* Immediate care warning */}
       <div

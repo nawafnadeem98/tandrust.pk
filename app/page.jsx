@@ -70,6 +70,13 @@ export default async function HomePage() {
 
   const popularTasks = [
     {
+      title: "Check Your Symptoms",
+      desc: "Answer simple questions to get personalised health guidance",
+      href: "/health/symptom-checker",
+      icon: Activity,
+      color: "bg-red-50 text-red-700 border-red-100",
+    },
+    {
       title: "Find a Doctor",
       desc: "Search PMC registered specialists in your city",
       href: "/services/doctors",
@@ -119,11 +126,18 @@ export default async function HomePage() {
       color: "bg-rose-50 text-rose-700 border-rose-100",
     },
     {
-      title: "Mental Wellbeing",
-      desc: "Confidential counseling resources & helplines",
+      title: "Calculate Your BMI",
+      desc: "South Asian healthy weight range & waist measurement",
+      href: "/live-well/bmi-calculator",
+      icon: HeartPulse,
+      color: "bg-indigo-50 text-indigo-700 border-indigo-100",
+    },
+    {
+      title: "Mental Health Support",
+      desc: "Anxiety, depression, stress & wellbeing resources",
       href: "/live-well/mental-wellbeing",
       icon: Brain,
-      color: "bg-indigo-50 text-indigo-700 border-indigo-100",
+      color: "bg-violet-50 text-violet-700 border-violet-100",
     },
   ];
 
@@ -551,6 +565,104 @@ export default async function HomePage() {
               <Link href="/family-health/healthy-ageing" className="p-2.5 bg-white rounded-xl border border-brand-border hover:bg-brand-pale-blue transition-colors">
                 👵 Senior Joint Health
               </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Mental Health Hub */}
+      <section className="py-14 bg-violet-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-violet-100 text-violet-700 mb-2">
+                Mental Health
+              </span>
+              <h2 className="text-2xl font-bold text-brand-navy">Your mental health matters</h2>
+              <p className="text-brand-muted text-sm mt-1">
+                Free, evidence-based resources for anxiety, depression, stress, and emotional wellbeing — tailored for Pakistan.
+              </p>
+            </div>
+            <Link href="/live-well/mental-wellbeing" className="shrink-0 px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-xl transition-colors text-sm">
+              Explore Mental Health →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { title: "Understanding Anxiety", desc: "Recognise signs and learn coping techniques", href: "/live-well/mental-wellbeing", emoji: "😰" },
+              { title: "Depression & Mood", desc: "Pakistan-specific support and treatment pathways", href: "/live-well/mental-wellbeing", emoji: "💙" },
+              { title: "Stress Management", desc: "Practical tools for everyday stress relief", href: "/live-well/mental-wellbeing", emoji: "🧘" },
+              { title: "Crisis Support", desc: "Immediate help and helpline numbers", href: "/emergency", emoji: "🆘" },
+            ].map((card) => (
+              <Link key={card.title} href={card.href} className="bg-white rounded-2xl p-5 border border-violet-100 hover:shadow-lg hover:border-violet-300 transition-all group">
+                <span className="text-3xl mb-3 block">{card.emoji}</span>
+                <h3 className="font-semibold text-brand-navy text-sm mb-1 group-hover:text-violet-700 transition-colors">{card.title}</h3>
+                <p className="text-brand-muted text-xs">{card.desc}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* My Sehat Account / App Promotion */}
+      <section className="py-14 bg-gradient-to-br from-brand-navy to-brand-teal-dark text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-10 items-center">
+            <div>
+              <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white mb-4">
+                My Sehat Pakistan
+              </span>
+              <h2 className="text-3xl font-bold text-white mb-4">
+                Your personal health account — all in one place
+              </h2>
+              <p className="text-white/80 text-base mb-6 leading-relaxed">
+                Create your free Sehat Pakistan account to book appointments, access your medical history, manage family health records, and get personalised health reminders.
+              </p>
+              <ul className="space-y-3 mb-8">
+                {[
+                  "Book and manage appointments online",
+                  "View your prescriptions and lab results",
+                  "Track family vaccinations and milestones",
+                  "Get personalised health reminders",
+                  "Securely share records with your doctor",
+                  "Access telehealth video consultations",
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2 text-white/90 text-sm">
+                    <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/register"
+                  className="px-6 py-3 bg-white text-brand-teal-dark font-bold rounded-xl hover:bg-brand-mint transition-colors shadow-lg"
+                >
+                  Create Free Account
+                </Link>
+                <Link
+                  href="/login"
+                  className="px-6 py-3 border-2 border-white/50 text-white font-semibold rounded-xl hover:bg-white/10 transition-colors"
+                >
+                  Sign In
+                </Link>
+              </div>
+            </div>
+            <div className="hidden md:flex flex-col gap-4">
+              {[
+                { label: "Appointments Booked", value: "2.4M+", icon: "📅" },
+                { label: "Verified Providers", value: "18,500+", icon: "🏥" },
+                { label: "Health Articles", value: "3,200+", icon: "📖" },
+                { label: "Active Patients", value: "890K+", icon: "👥" },
+              ].map((stat) => (
+                <div key={stat.label} className="bg-white/10 rounded-2xl p-5 flex items-center gap-4 backdrop-blur-sm border border-white/20">
+                  <span className="text-3xl">{stat.icon}</span>
+                  <div>
+                    <p className="text-2xl font-bold text-white">{stat.value}</p>
+                    <p className="text-white/70 text-sm">{stat.label}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>

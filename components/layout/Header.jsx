@@ -32,6 +32,7 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdown, setServicesDropdown] = useState(false);
   const [healthDropdown, setHealthDropdown] = useState(false);
+  const [livewellDropdown, setLivewellDropdown] = useState(false);
   const [selectedCity, setSelectedCity] = useState("All Pakistan");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -43,6 +44,7 @@ export default function Header() {
       hasDropdown: true,
       dropdownType: "health",
     },
+    { label: isUrdu ? "علامات جانچیں" : "Symptom Checker", href: "/health/symptom-checker" },
     { label: t("nav.medicines"), href: "/medicines" },
     {
       label: t("nav.services"),
@@ -50,9 +52,10 @@ export default function Header() {
       hasDropdown: true,
       dropdownType: "services",
     },
-    { label: t("nav.liveWell"), href: "/live-well" },
+    { label: t("nav.liveWell"), href: "/live-well", hasDropdown: true, dropdownType: "livewell" },
     { label: t("nav.familyHealth"), href: "/family-health" },
     { label: t("nav.healthNews"), href: "/health-news" },
+    { label: isUrdu ? "ایمرجنسی مدد" : "Emergency Help", href: "/emergency" },
   ];
 
   return (
@@ -310,6 +313,12 @@ export default function Header() {
                             {isUrdu ? "تمام صحت الف تا ے" : "All Health A–Z"}
                           </Link>
                           <Link
+                            href="/health/symptom-checker"
+                            className="block px-4 py-2 hover:bg-red-50 text-xs font-bold text-red-600 border-b border-brand-border"
+                          >
+                            {isUrdu ? "علامات جانچیں (1122 آن لائن)" : "🩺 Check Your Symptoms"}
+                          </Link>
+                          <Link
                             href="/health/conditions"
                             className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text"
                           >
@@ -402,6 +411,55 @@ export default function Header() {
                             className="block px-4 py-2 hover:bg-brand-mint/60 text-xs font-semibold text-brand-teal border-t border-brand-border mt-1"
                           >
                             {isUrdu ? "اپوائنٹمنٹ بکنگ اور مینجمنٹ" : "Book & Manage Appointments"}
+                          </Link>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (link.dropdownType === "livewell") {
+                  return (
+                    <div
+                      key={link.href}
+                      className="relative"
+                      onMouseEnter={() => setLivewellDropdown(true)}
+                      onMouseLeave={() => setLivewellDropdown(false)}
+                    >
+                      <Link
+                        href={link.href}
+                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg transition-colors ${
+                          isActive
+                            ? "bg-brand-teal text-white font-semibold"
+                            : "text-brand-text hover:text-brand-teal hover:bg-brand-mint/40"
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                      </Link>
+
+                      {livewellDropdown && (
+                        <div className="absolute left-0 mt-1 w-56 bg-white rounded-xl shadow-xl border border-brand-border py-2 z-50">
+                          <Link href="/live-well" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs font-semibold text-brand-navy">
+                            {isUrdu ? "بھرپور زندگی" : "Live Well Overview"}
+                          </Link>
+                          <Link href="/live-well/bmi-calculator" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "بی ایم آئی کیلکولیٹر" : "BMI Calculator"}
+                          </Link>
+                          <Link href="/live-well/eat-well" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "صحت مند کھانا" : "Eat Well"}
+                          </Link>
+                          <Link href="/live-well/physical-activity" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "ورزش اور سرگرمی" : "Physical Activity"}
+                          </Link>
+                          <Link href="/live-well/mental-wellbeing" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "ذہنی صحت" : "Mental Wellbeing"}
+                          </Link>
+                          <Link href="/live-well/sleep" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "نیند کی صحت" : "Sleep & Rest"}
+                          </Link>
+                          <Link href="/live-well/prevention" className="block px-4 py-2 hover:bg-brand-mint/60 text-xs text-brand-text">
+                            {isUrdu ? "حفاظتی صحت" : "Preventive Health"}
                           </Link>
                         </div>
                       )}

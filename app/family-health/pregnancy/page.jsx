@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Baby, ChevronRight, ArrowRight, Stethoscope } from "lucide-react";
+import PregnancyMilestoneExplorer from "@/components/family/PregnancyMilestoneExplorer";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -27,6 +28,9 @@ export default async function PregnancyCategoryPage() {
           Evidence-based guidance on trimester milestones, essential antenatal checkups, nutrition, gestational diabetes screening, and safe institutional delivery planning in Pakistan.
         </p>
       </div>
+
+      {/* Pregnancy Week-by-Week Explorer */}
+      <PregnancyMilestoneExplorer />
 
       <div className="space-y-4">
         <h2 className="text-xl font-bold text-brand-navy">Antenatal Guides</h2>

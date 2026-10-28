@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Brain, PhoneCall, ChevronRight, Heart } from "lucide-react";
+import ClinicalCallout from "@/components/ui/ClinicalCallout";
 
 export const metadata = {
   title: "Mental Wellbeing & Emotional Health | Sehat Pakistan",
@@ -17,6 +18,14 @@ export default function MentalWellbeingPage() {
         <ChevronRight className="w-3.5 h-3.5" />
         <span className="text-brand-navy font-semibold">Mental Wellbeing</span>
       </nav>
+
+      <ClinicalCallout
+        type="urgent"
+        title="In mental health crisis? You are not alone."
+        message="If you are having thoughts of harming yourself or others, please call Umang helpline: 0317-4288665 (24/7) or Rozan Counselling Helpline: 051-2890505. Emergency services: 1122."
+        ctaText="Find Crisis Support"
+        ctaHref="/emergency"
+      />
 
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-brand-border shadow-xs space-y-4">
         <span className="text-xs font-bold uppercase tracking-wider text-purple-700">Psychological Wellness</span>
