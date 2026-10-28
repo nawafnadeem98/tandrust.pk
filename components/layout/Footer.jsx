@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Logo from "./Logo";
 import { useLanguage } from "@/context/LanguageContext";
+import { motion } from "framer-motion";
 
 export default function Footer() {
   const { t, isUrdu, language, setLanguage } = useLanguage();
@@ -69,7 +70,13 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand & Mission column */}
-          <div className="lg:col-span-2 space-y-4">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="lg:col-span-2 space-y-4"
+          >
             <div className="bg-white/95 rounded-xl p-2 inline-block shadow-sm">
               <Logo size="normal" isDark={true} />
             </div>
@@ -111,10 +118,15 @@ export default function Footer() {
                 </form>
               )}
             </div>
-          </div>
+          </motion.div>
 
           {/* Column 1: Health Guides */}
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 * 1, ease: [0.22, 1, 0.36, 1] }}
+          >
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
               {isUrdu ? "صحت کی معلومات" : "Health Topics"}
             </h4>
@@ -155,10 +167,15 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </motion.div>
 
           {/* Column 2: Healthcare Services */}
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 * 2, ease: [0.22, 1, 0.36, 1] }}
+          >
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
               {isUrdu ? "طبی خدمات" : "Healthcare Services"}
             </h4>
@@ -204,10 +221,15 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </motion.div>
 
           {/* Column 3: Trust, Policy & Legal */}
-          <div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.5, delay: 0.1 * 3, ease: [0.22, 1, 0.36, 1] }}
+          >
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
               {isUrdu ? "شفافیت اور پالیسی" : "Trust & Governance"}
             </h4>
@@ -253,7 +275,7 @@ export default function Footer() {
                 </Link>
               </li>
             </ul>
-          </div>
+          </motion.div>
         </div>
 
         {/* Medical disclaimer paragraph */}

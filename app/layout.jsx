@@ -3,6 +3,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import EmergencyFloatingButton from "@/components/ui/EmergencyFloatingButton";
+import PageTransition from "@/components/layout/PageTransition";
+import ScrollToTop from "@/components/ui/ScrollToTop";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 
@@ -40,9 +42,12 @@ export default function RootLayout({ children }) {
             <AnnouncementBar />
             <Header />
             <main id="main-content" className="flex-1">
-              {children}
+              <PageTransition>
+                {children}
+              </PageTransition>
             </main>
             <EmergencyFloatingButton />
+            <ScrollToTop />
             <Footer />
           </AuthProvider>
         </LanguageProvider>

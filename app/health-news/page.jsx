@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Newspaper, Calendar, Clock, ChevronRight, ArrowRight, UserCheck } from "lucide-react";
+import { FadeUpSection, StaggerSection, StaggerItem, HoverCard } from "@/components/ui/AnimationWrappers";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;

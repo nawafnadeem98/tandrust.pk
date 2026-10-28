@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { FadeUpSection, StaggerSection, StaggerItem, HoverCard } from "@/components/ui/AnimationWrappers";
 import {
   Stethoscope,
   Building2,
@@ -143,41 +144,47 @@ export default async function ServicesHubPage() {
       </div>
 
       {/* Directory Services Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <FadeUpSection>
+        <h2 className="sr-only">Service Categories</h2>
+      </FadeUpSection>
+      <StaggerSection className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {serviceCategories.map((cat) => {
           const Icon = cat.icon;
           return (
-            <Link
-              key={cat.slug}
-              href={cat.href}
-              className="bg-white rounded-2xl p-6 border border-brand-border hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col justify-between group"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 rounded-xl bg-brand-mint text-brand-teal flex items-center justify-center group-hover:scale-105 transition-transform">
-                    <Icon className="w-6 h-6" />
+            <StaggerItem key={cat.slug}>
+              <HoverCard>
+                <Link
+                  href={cat.href}
+                  className="bg-white rounded-2xl p-6 border border-brand-border hover:border-brand-teal/50 hover:shadow-lg transition-all flex flex-col justify-between group"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="w-12 h-12 rounded-xl bg-brand-mint text-brand-teal flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-bg text-brand-navy border border-brand-border">
+                        {cat.badge}
+                      </span>
+                    </div>
+
+                    <h2 className="font-bold text-brand-navy text-lg group-hover:text-brand-teal transition-colors">
+                      {cat.title}
+                    </h2>
+                    <p className="text-xs text-brand-muted mt-2 leading-relaxed">
+                      {cat.desc}
+                    </p>
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-brand-bg text-brand-navy border border-brand-border">
-                    {cat.badge}
-                  </span>
-                </div>
 
-                <h2 className="font-bold text-brand-navy text-lg group-hover:text-brand-teal transition-colors">
-                  {cat.title}
-                </h2>
-                <p className="text-xs text-brand-muted mt-2 leading-relaxed">
-                  {cat.desc}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs font-semibold text-brand-teal">
-                <span>Explore directory</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+                  <div className="mt-6 pt-3 border-t border-brand-border/60 flex items-center justify-between text-xs font-semibold text-brand-teal">
+                    <span>Explore directory</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </Link>
+              </HoverCard>
+            </StaggerItem>
           );
         })}
-      </div>
+      </StaggerSection>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Sparkles, Utensils, Flame, Moon, Brain, Shield, HeartPulse, ChevronRight, ArrowRight } from "lucide-react";
+import { FadeUpSection, StaggerSection, StaggerItem, HoverCard } from "@/components/ui/AnimationWrappers";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
