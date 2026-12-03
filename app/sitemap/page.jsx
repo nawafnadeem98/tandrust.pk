@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Map, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Site Map & Architecture | Sehat Pakistan",
-  description: "Complete navigation index of all clinical information and services on Sehat Pakistan.",
+  title: "Site Map & Architecture | tandrust.pk",
+  description: "Complete navigation index of all clinical information and services on tandrust.pk.",
 };
 
 export default function SitemapPage() {
@@ -80,7 +80,7 @@ export default function SitemapPage() {
     {
       title: "Trust, Governance & Account",
       links: [
-        { label: "About Sehat Pakistan", href: "/about" },
+        { label: "About tandrust.pk", href: "/about" },
         { label: "Editorial Policy", href: "/editorial-policy" },
         { label: "Medical Review Policy", href: "/medical-review-policy" },
         { label: "Privacy Policy", href: "/privacy" },
@@ -109,7 +109,7 @@ export default function SitemapPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Information Architecture</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">Platform Site Map</h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl leading-relaxed">
-          Complete index of all public health reference guides, service directories, and administrative tools on Sehat Pakistan.
+          Complete index of all public health reference guides, service directories, and administrative tools on tandrust.pk.
         </p>
       </div>
 

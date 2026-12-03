@@ -22,10 +22,10 @@ export async function generateMetadata({ params }) {
     where: { slug: params.slug },
   });
 
-  if (!medicine) return { title: "Medicine Not Found — Sehat Pakistan" };
+  if (!medicine) return { title: "Medicine Not Found — tandrust.pk" };
 
   return {
-    title: `${medicine.name} (${medicine.genericName}) — Uses, Brands & Side Effects | Sehat Pakistan`,
+    title: `${medicine.name} (${medicine.genericName}) — Uses, Brands & Side Effects | tandrust.pk`,
     description: `Safe patient guide for ${medicine.name}. Pakistani brand names (${medicine.brandNames}), DRAP safety alerts, and storage.`,
   };
 }

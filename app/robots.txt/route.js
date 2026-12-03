@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sehatpakistan.pk";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://tandrust.pk";
 
-  const robots = `# Sehat Pakistan - Robots.txt
+  const robots = `# tandrust.pk - Robots.txt
 User-agent: *
 Allow: /
 Disallow: /admin

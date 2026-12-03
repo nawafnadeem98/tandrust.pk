@@ -7,7 +7,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Official Pakistan EPI Child Vaccination Schedule | Sehat Pakistan",
+  title: "Official Pakistan EPI Child Vaccination Schedule | tandrust.pk",
   description:
     "Government of Pakistan Expanded Programme on Immunisation schedule. Free vaccines against Polio, TB, Hepatitis B, Measles, and XDR Typhoid.",
 };

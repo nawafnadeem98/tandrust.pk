@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Medical Conditions A–Z — Sehat Pakistan",
+  title: "Medical Conditions A–Z — tandrust.pk",
   description: "Browse comprehensive, clinically reviewed medical conditions in Pakistan.",
 };
 

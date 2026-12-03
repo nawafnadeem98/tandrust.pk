@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Baby, ChevronRight, Stethoscope } from "lucide-react";
 
 export const metadata = {
-  title: "Child Health & Development in Pakistan | Sehat Pakistan",
+  title: "Child Health & Development in Pakistan | tandrust.pk",
   description: "Growth tracking, pediatric nutrition, and managing childhood illnesses.",
 };
 

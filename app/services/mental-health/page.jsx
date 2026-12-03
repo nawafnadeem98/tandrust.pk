@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Brain, PhoneCall, ChevronRight, ShieldCheck, Heart } from "lucide-react";
 
 export const metadata = {
-  title: "Mental Health & Counseling Resources in Pakistan | Sehat Pakistan",
+  title: "Mental Health & Counseling Resources in Pakistan | tandrust.pk",
   description: "Find certified clinical psychologists, psychiatric departments, and free crisis counseling helplines in Pakistan.",
 };
 

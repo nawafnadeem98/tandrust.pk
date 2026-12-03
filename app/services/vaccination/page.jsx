@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Vaccination & Immunization Services | Sehat Pakistan",
+  title: "Vaccination & Immunization Services | tandrust.pk",
   description: "Official Pakistan Expanded Programme on Immunisation (EPI) centers and vaccine schedules.",
 };
 

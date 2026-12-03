@@ -6,13 +6,17 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Maternity & Obstetric Services in Pakistan | Sehat Pakistan",
+  title: "Maternity & Obstetric Services in Pakistan | tandrust.pk",
   description: "Find verified gynecologists, maternity hospitals, and antenatal care units across Pakistan.",
 };
 
 export default async function MaternityServicesPage() {
   const providers = await prisma.provider.findMany({
-    where: { specialty: { contains: "Gynecology", mode: "insensitive" } },
+    where: {
+      specialty: { contains: "Gynecology", mode: "insensitive" },
+      isVerified: true,
+      verificationStatus: "APPROVED",
+    },
   });
 
   return (

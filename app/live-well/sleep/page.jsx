@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Moon, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Sleep Hygiene & Restful Sleep | Sehat Pakistan",
+  title: "Sleep Hygiene & Restful Sleep | tandrust.pk",
   description: "Evidence-based guides on beating insomnia and optimizing circadian sleep cycles in Pakistan.",
 };
 

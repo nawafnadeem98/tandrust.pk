@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ShieldCheck, Heart, Users, Target, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "About Sehat Pakistan — Mission & Standards | Sehat Pakistan",
-  description: "Learn about the mission, governance, and clinical integrity of Sehat Pakistan.",
+  title: "About tandrust.pk — Mission & Standards | tandrust.pk",
+  description: "Learn about the mission, governance, and clinical integrity of tandrust.pk.",
 };
 
 export default function AboutPage() {
@@ -21,10 +21,10 @@ export default function AboutPage() {
           National Digital Health Initiative
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">
-          About Sehat Pakistan
+          About tandrust.pk
         </h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Sehat Pakistan was built to create one trusted, comprehensive digital health destination where people across Pakistan can discover reliable, evidence-informed health information and connect directly with verified healthcare providers.
+          tandrust.pk was built to create one trusted, comprehensive digital health destination where people across Pakistan can discover reliable, evidence-informed health information and connect directly with verified healthcare providers.
         </p>
       </div>
 
@@ -34,7 +34,7 @@ export default function AboutPage() {
             Our Purpose & Vision
           </h2>
           <p className="text-sm text-brand-text leading-relaxed">
-            In an era of rampant social media misinformation, self-prescribed antibiotics, and unverified herbal remedies, Pakistani citizens deserve a reliable, ad-free health portal that puts clinical safety and patient dignity first. Inspired by the breadth and accessibility of public healthcare portals such as the UK&apos;s NHS.uk, Sehat Pakistan is tailored specifically for our nation&apos;s epidemiological realities, language needs, and provincial health systems.
+            In an era of rampant social media misinformation, self-prescribed antibiotics, and unverified herbal remedies, Pakistani citizens deserve a reliable, ad-free health portal that puts clinical safety and patient dignity first. Inspired by the breadth and accessibility of public healthcare portals such as the UK&apos;s NHS.uk, tandrust.pk is tailored specifically for our nation&apos;s epidemiological realities, language needs, and provincial health systems.
           </p>
         </section>
 
@@ -43,7 +43,7 @@ export default function AboutPage() {
             Non-Commercial & Independent
           </h2>
           <p className="text-sm text-brand-text leading-relaxed">
-            Sehat Pakistan is entirely free from commercial pharmaceutical advertising and algorithm-driven promotional bias. Doctor recommendations are based strictly on PMDC credentials and facility accreditations, not paid sponsored listings.
+            tandrust.pk is entirely free from commercial pharmaceutical advertising and algorithm-driven promotional bias. Doctor recommendations are based strictly on PMDC credentials and facility accreditations, not paid sponsored listings.
           </p>
         </section>
 

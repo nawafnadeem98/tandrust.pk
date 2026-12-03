@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ChevronRight, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export const metadata = {
-  title: "Editorial Policy & Medical Standards | Sehat Pakistan",
-  description: "How medical content is researched, written, and peer-reviewed on Sehat Pakistan.",
+  title: "Editorial Policy & Medical Standards | tandrust.pk",
+  description: "How medical content is researched, written, and peer-reviewed on tandrust.pk.",
 };
 
 export default function EditorialPolicyPage() {
@@ -20,7 +20,7 @@ export default function EditorialPolicyPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Clinical Integrity Standards</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">Editorial Policy</h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Every article published on Sehat Pakistan undergoes an exhaustive editorial and clinical verification process before publication.
+          Every article published on tandrust.pk undergoes an exhaustive editorial and clinical verification process before publication.
         </p>
       </div>
 

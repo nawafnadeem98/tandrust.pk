@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Baby, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Newborn Care (First 40 Days) | Sehat Pakistan",
+  title: "Newborn Care (First 40 Days) | tandrust.pk",
   description: "Evidence-based newborn care: exclusive breastfeeding, jaundice signs, umbilical cord care.",
 };
 

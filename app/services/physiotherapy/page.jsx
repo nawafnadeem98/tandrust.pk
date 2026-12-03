@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Activity, ChevronRight, Stethoscope } from "lucide-react";
 
 export const metadata = {
-  title: "Physiotherapy & Physical Rehabilitation Services | Sehat Pakistan",
+  title: "Physiotherapy & Physical Rehabilitation Services | tandrust.pk",
   description: "Find certified physiotherapists, post-stroke rehabilitation units, and sports physical therapy in Pakistan.",
 };
 
@@ -29,7 +29,7 @@ export default function PhysiotherapyPage() {
       <div className="bg-white rounded-3xl p-8 border border-brand-border shadow-xs space-y-4">
         <h2 className="text-lg font-bold text-brand-navy">Physical Rehabilitation Centers</h2>
         <p className="text-xs text-brand-muted leading-relaxed">
-          Available at major medical institutes across Islamabad, Lahore, Karachi, and Peshawar. Contact hospital physiotherapy departments for scheduled outpatient rehabilitation.
+          Available at major medical institutes across Punjab, including Lahore, Faisalabad, Rawalpindi and Multan. Contact hospital physiotherapy departments for scheduled outpatient rehabilitation.
         </p>
         <Link href="/services/doctors" className="inline-block px-5 py-2.5 bg-brand-teal text-white rounded-xl text-xs font-semibold hover:bg-brand-teal-dark">
           Find Orthopedic & Rehab Specialists

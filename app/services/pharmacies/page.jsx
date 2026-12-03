@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Licensed Pharmacies & Drugstores in Pakistan | Sehat Pakistan",
+  title: "Licensed Pharmacies & Drugstores in Pakistan | tandrust.pk",
   description:
     "Find licensed retail pharmacies maintaining strict cold-chain compliance and authentic medicine dispensing across Pakistan.",
 };

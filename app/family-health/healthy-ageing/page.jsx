@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Activity, ChevronRight, Stethoscope } from "lucide-react";
 
 export const metadata = {
-  title: "Healthy Ageing & Senior Care | Sehat Pakistan",
+  title: "Healthy Ageing & Senior Care | tandrust.pk",
   description: "Joint health, arthritis, blood pressure management, and fall prevention for senior citizens.",
 };
 

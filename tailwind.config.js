@@ -8,6 +8,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        burgundy: { DEFAULT: "#A64A62", deep: "#8A3650", rose: "#F5DDE3", cream: "#FDF5F7", text: "#43232D" },
         brand: {
           teal: "#087F68",
           "teal-dark": "#056653",

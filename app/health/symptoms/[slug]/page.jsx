@@ -20,10 +20,10 @@ export async function generateMetadata({ params }) {
     where: { slug: params.slug },
   });
 
-  if (!symptom) return { title: "Symptom Not Found — Sehat Pakistan" };
+  if (!symptom) return { title: "Symptom Not Found — tandrust.pk" };
 
   return {
-    title: `${symptom.name} — Symptoms & When to Seek Care | Sehat Pakistan`,
+    title: `${symptom.name} — Symptoms & When to Seek Care | tandrust.pk`,
     description: symptom.description.slice(0, 160),
   };
 }

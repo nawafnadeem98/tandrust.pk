@@ -4,7 +4,7 @@ import { Brain, PhoneCall, ChevronRight, Heart } from "lucide-react";
 import ClinicalCallout from "@/components/ui/ClinicalCallout";
 
 export const metadata = {
-  title: "Mental Wellbeing & Emotional Health | Sehat Pakistan",
+  title: "Mental Wellbeing & Emotional Health | tandrust.pk",
   description: "Evidence-based stress reduction, anxiety management, and crisis helplines in Pakistan.",
 };
 

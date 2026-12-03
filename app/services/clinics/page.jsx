@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Clinics & Primary Healthcare Centers | Sehat Pakistan",
+  title: "Clinics & Primary Healthcare Centers | tandrust.pk",
   description: "Find outpatient clinics, family medical centers, and BHUs across Pakistan.",
 };
 

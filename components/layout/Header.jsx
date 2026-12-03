@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -34,7 +34,7 @@ export default function Header() {
   const [servicesDropdown, setServicesDropdown] = useState(false);
   const [healthDropdown, setHealthDropdown] = useState(false);
   const [livewellDropdown, setLivewellDropdown] = useState(false);
-  const [selectedCity, setSelectedCity] = useState("All Pakistan");
+  const [selectedCity, setSelectedCity] = useState("All Punjab");
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const navLinks = [
@@ -46,7 +46,7 @@ export default function Header() {
       dropdownType: "health",
     },
     { label: isUrdu ? "علامات جانچیں" : "Symptom Checker", href: "/health/symptom-checker" },
-    { label: t("nav.medicines"), href: "/medicines" },
+    { label: isUrdu ? "اے آئی اسسٹنٹ" : "AI Assistant", href: "/ai-assistant" },
     {
       label: t("nav.services"),
       href: "/services",
@@ -55,13 +55,12 @@ export default function Header() {
     },
     { label: t("nav.liveWell"), href: "/live-well", hasDropdown: true, dropdownType: "livewell" },
     { label: t("nav.familyHealth"), href: "/family-health" },
-    { label: t("nav.healthNews"), href: "/health-news" },
-    { label: isUrdu ? "ایمرجنسی مدد" : "Emergency Help", href: "/emergency" },
+    { label: isUrdu ? "خواتین کی صحت" : "Women’s Health", href: "/family-health/womens-health" },
   ];
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white border-b border-brand-border shadow-sm">
+      <header className="tp-header sticky top-0 z-40 border-b shadow-sm">
         {/* Top Utility Ribbon */}
         <div className="bg-brand-bg border-b border-brand-border/60 text-xs py-1.5 px-4 hidden md:block">
           <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -103,7 +102,7 @@ export default function Header() {
                   className="bg-transparent text-xs font-medium text-brand-navy border-none focus:outline-none cursor-pointer"
                   aria-label="Select City"
                 >
-                  <option value="All Pakistan">{isUrdu ? "پورا پاکستان" : "All Pakistan"}</option>
+                  <option value="All Punjab">{isUrdu ? "پورا پنجاب" : "All Punjab"}</option>
                   {PAKISTAN_CITIES.map((city) => (
                     <option key={city} value={city}>
                       {city}
@@ -138,7 +137,7 @@ export default function Header() {
             </div>
 
             {/* Global Search Trigger (Desktop) */}
-            <div className="hidden lg:flex flex-1 max-w-md mx-4">
+            <div className="hidden lg:flex min-w-0 flex-1 mx-4">
               <button
                 onClick={() => setSearchOpen(true)}
                 className="w-full flex items-center justify-between px-4 py-2.5 bg-brand-bg hover:bg-brand-pale-blue/40 border border-brand-border rounded-xl text-brand-muted text-sm transition-all focus:outline-none focus:ring-2 focus:ring-brand-teal group text-left"
@@ -513,14 +512,6 @@ export default function Header() {
                 );
               })}
             </div>
-
-            {/* Helpline quick dial link */}
-            <div className="flex items-center gap-2 text-xs font-semibold text-brand-teal">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
-              <a href="tel:080009009" className="hover:underline">
-                Sehat Helpline: 0800-09009
-              </a>
-            </div>
           </nav>
         </div>
 
@@ -622,7 +613,7 @@ export default function Header() {
       </header>
 
       {/* Global Search Modal */}
-      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      <SearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} city={selectedCity} />
     </>
   );
 }

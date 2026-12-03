@@ -8,10 +8,10 @@ export default function EmergencyFloatingButton() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 print:hidden">
+    <div className="fixed bottom-3 right-3 z-40 print:hidden sm:bottom-6 sm:right-6">
       {/* Emergency Drawer / Popover */}
       {isOpen && (
-        <div className="mb-3 w-80 bg-white rounded-3xl shadow-2xl border-2 border-red-200 overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="mb-3 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-3xl shadow-2xl border-2 border-red-200 overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
           <div className="bg-red-600 text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-amber-300" />
@@ -113,7 +113,8 @@ export default function EmergencyFloatingButton() {
           <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
         </span>
         <PhoneCall className="w-4 h-4" />
-        <span className="font-mono">1122 Emergency</span>
+        <span className="font-mono md:hidden">1122</span>
+        <span className="hidden font-mono md:inline">1122 Emergency</span>
       </button>
     </div>
   );

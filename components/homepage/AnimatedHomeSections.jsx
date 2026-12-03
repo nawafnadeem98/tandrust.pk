@@ -245,7 +245,7 @@ export function AnimatedArticlesGrid({ articles }) {
   );
 }
 
-// ── My Sehat Account promo ─────────────────────────────────────────────────────
+// ── My tandrust.pk Account promo ─────────────────────────────────────────────────────
 export function AnimatedMySehatPromo() {
   const stats = [
     { label: "Appointments Booked", value: "2.4M+", icon: "📅" },
@@ -278,13 +278,13 @@ export function AnimatedMySehatPromo() {
         <div className="grid md:grid-cols-2 gap-10 items-center">
           <FadeUpSection>
             <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white mb-4">
-              My Sehat Pakistan
+              My tandrust.pk
             </span>
             <h2 className="text-3xl font-bold text-white mb-4">
               Your personal health account — all in one place
             </h2>
             <p className="text-white/80 text-base mb-6 leading-relaxed">
-              Create your free Sehat Pakistan account to book appointments, access your medical history, manage family health records, and get personalised health reminders.
+              Create your free tandrust.pk account to book appointments, access your medical history, manage family health records, and get personalised health reminders.
             </p>
             <ul className="space-y-3 mb-8">
               {features.map((item, i) => (

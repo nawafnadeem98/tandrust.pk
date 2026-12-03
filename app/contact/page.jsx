@@ -64,8 +64,8 @@ export default function ContactPage() {
               <Mail className="w-4 h-4 text-brand-mint flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-slate-400">Editorial & General Inquiries</p>
-                <a href="mailto:support@sehatpakistan.pk" className="font-semibold text-white hover:underline">
-                  support@sehatpakistan.pk
+                <a href="mailto:support@tandrust.pk" className="font-semibold text-white hover:underline">
+                  support@tandrust.pk
                 </a>
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function ContactPage() {
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
               <h2 className="text-xl font-bold text-brand-navy">Message Received</h2>
               <p className="text-xs text-brand-muted max-w-sm mx-auto leading-relaxed">
-                Thank you for contacting Sehat Pakistan. Our clinical and operational support team will review your inquiry and respond within 24–48 business hours.
+                Thank you for contacting tandrust.pk. Our clinical and operational support team will review your inquiry and respond within 24–48 business hours.
               </p>
               <button
                 onClick={() => setSuccess(false)}

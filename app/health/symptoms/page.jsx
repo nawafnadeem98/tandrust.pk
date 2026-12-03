@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Symptoms Directory & First Response Guidance | Sehat Pakistan",
+  title: "Symptoms Directory & First Response Guidance | tandrust.pk",
   description:
     "Understand physical symptoms, triage urgency levels, and learn when to contact emergency services or consult a physician.",
 };
@@ -53,7 +53,7 @@ export default async function SymptomsDirectoryPage({ searchParams }) {
           Symptoms Directory
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl leading-relaxed">
-          Explore educational guides on understanding symptoms. Sehat Pakistan does not automatically diagnose diseases—this tool provides conservative first-aid guidance and outlines when to seek urgent medical care.
+          Explore educational guides on understanding symptoms. tandrust.pk does not automatically diagnose diseases—this tool provides conservative first-aid guidance and outlines when to seek urgent medical care.
         </p>
 
         {/* Search */}

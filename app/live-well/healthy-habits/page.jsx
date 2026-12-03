@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HeartPulse, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Healthy Daily Habits | Sehat Pakistan",
+  title: "Healthy Daily Habits | tandrust.pk",
   description: "Practical habits for hydration, sun safety, smoking cessation, and oral health.",
 };
 

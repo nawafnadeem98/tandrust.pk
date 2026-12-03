@@ -1,4 +1,4 @@
-// Sehat Pakistan - Healthcare Platform Database Schema
+// tandrust.pk - Healthcare Platform Database Schema
 
 generator client {
   provider = "prisma-client-js"
@@ -21,9 +21,11 @@ enum Role {
 
 enum VerificationStatus {
   PENDING
+  UNDER_REVIEW
   APPROVED
   REJECTED
   NEEDS_INFO
+  SUSPENDED
 }
 
 enum AppointmentStatus {
@@ -126,7 +128,7 @@ model Provider {
   title              String             @default("Dr.") // "Dr.", "Prof. Dr.", "Assoc. Prof."
   fullName           String
   slug               String             @unique
-  pmcNumber          String?            // Pakistan Medical Commission / PMDC registration
+  pmcNumber          String?            @unique // Pakistan Medical Commission / PMDC registration
   specialty          String
   subSpecialties     String?
   experienceYears    Int                @default(5)
@@ -135,13 +137,33 @@ model Provider {
   consultationFee    Int                @default(2000) // PKR
   rating             Float              @default(4.9)
   reviewCount        Int                @default(12)
-  isVerified         Boolean            @default(true)
-  verificationStatus VerificationStatus @default(APPROVED)
+  isVerified         Boolean            @default(false)
+  verificationStatus VerificationStatus @default(PENDING)
   verificationNotes  String?
+  requestedDocuments String?
+  fatherName         String?
+  cnicEncrypted      String?
+  dateOfBirth        DateTime?
+  gender             String?
+  residentialAddress String?
+  doctorType         String?
+  medicalCollege     String?
+  graduationYear     Int?
+  postgraduateQualification String?
+  consultationType   String?
+  pmdcRegisteredName String?
+  pmdcRegisteredNumber String?
+  pmdcQualification  String?
+  pmdcLicenseStatus  String?
+  pmdcLicenseValidUntil DateTime?
+  pmdcVerificationResult String?
+  identityConfirmed  Boolean            @default(false)
+  qualificationsConfirmed Boolean       @default(false)
+  registrationConfirmed Boolean         @default(false)
   telehealthEnabled  Boolean            @default(true)
   phone              String?
   email              String?
-  clinicAddress      String
+  clinicAddress      String?
   area               String
   city               String
   province           String
@@ -154,10 +176,26 @@ model Provider {
   availabilities     ProviderAvailability[]
   appointments       Appointment[]
   savedByUsers       SavedProvider[]
+  verificationDocuments DoctorVerificationDocument[]
 
   @@index([city])
   @@index([specialty])
   @@index([verificationStatus])
+}
+
+model DoctorVerificationDocument {
+  id         String   @id @default(uuid())
+  providerId String
+  provider   Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  type       String
+  fileName   String
+  mimeType   String
+  fileSize   Int
+  content    Bytes
+  createdAt  DateTime @default(now())
+
+  @@unique([providerId, type])
+  @@index([providerId])
 }
 
 model ProviderAvailability {
@@ -185,6 +223,9 @@ model Facility {
   district        String?
   province        String
   phone           String
+  hospitalCategories String?
+  specializations String?
+  availableServices String?
   emergencyPhone  String?
   email           String?
   openingHours    String       @default("24 Hours / 7 Days")
@@ -193,6 +234,13 @@ model Facility {
   latitude        Float?
   longitude       Float?
   isDemonstration Boolean      @default(false)
+  dataSource      String       @default("TANDRUST_PK")
+  sourceRecordId  String?      @unique
+  sourceUrl       String?
+  sourceUpdatedAt DateTime?
+  sourceLastSeenAt DateTime?
+  locationEnrichedAt DateTime?
+  isDirectoryActive Boolean    @default(true)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
@@ -201,6 +249,7 @@ model Facility {
 
   @@index([city])
   @@index([type])
+  @@index([dataSource, isDirectoryActive])
 }
 
 model Appointment {
@@ -248,7 +297,7 @@ model HealthArticle {
   coverImage    String?
   status        ContentStatus @default(PUBLISHED)
   readTime      Int           @default(5)
-  authorName    String        @default("Sehat Pakistan Editorial Board")
+  authorName    String        @default("tandrust.pk Editorial Board")
   authorRole    String        @default("Medical Contributor")
   reviewerName  String        @default("Dr. Tariq Mahmood, FCPS")
   reviewerRole  String        @default("Consultant Physician, Clinical Review Board")

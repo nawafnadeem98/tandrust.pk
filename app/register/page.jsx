@@ -7,6 +7,7 @@ import { User, Mail, Lock, Phone, MapPin, ArrowRight, AlertCircle, Loader2, Shie
 import Logo from "@/components/layout/Logo";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/context/LanguageContext";
+import DoctorRegistrationForm from "@/components/providers/DoctorRegistrationForm";
 const { PAKISTAN_CITIES, PAKISTAN_PROVINCES } = require("@/lib/constants");
 
 export default function RegisterPage() {
@@ -19,8 +20,8 @@ export default function RegisterPage() {
     email: "",
     password: "",
     phone: "",
-    city: "Islamabad",
-    province: "Islamabad Capital Territory",
+    city: "Lahore",
+    province: "Punjab",
     role: "PATIENT",
   });
   const [loading, setLoading] = useState(false);
@@ -41,6 +42,8 @@ export default function RegisterPage() {
     }
   };
 
+  if (formData.role === "PROVIDER") return <DoctorRegistrationForm />;
+
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-lg w-full space-y-6 bg-white p-8 sm:p-10 rounded-3xl border border-brand-border shadow-xl">
@@ -49,7 +52,7 @@ export default function RegisterPage() {
             <Logo size="large" />
           </div>
           <h1 className="text-2xl font-extrabold text-brand-navy pt-2">
-            {isUrdu ? "نیا اکاؤنٹ بنائیں" : "Create your Sehat Pakistan account"}
+            {isUrdu ? "نیا اکاؤنٹ بنائیں" : "Create your tandrust.pk account"}
           </h1>
           <p className="text-xs text-brand-muted">
             Access secure digital bookings, family health management, and private reports.

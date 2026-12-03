@@ -44,7 +44,7 @@ async function getHomepageData() {
       prisma.condition.findMany({ take: 6, orderBy: { name: "asc" } }),
       prisma.medicine.findMany({ take: 6, orderBy: { name: "asc" } }),
       prisma.healthArticle.findMany({ where: { status: "PUBLISHED" }, take: 3, orderBy: { publishedAt: "desc" } }),
-      prisma.provider.findMany({ where: { isVerified: true }, take: 4, orderBy: { rating: "desc" } }),
+      prisma.provider.findMany({ where: { isVerified: true, verificationStatus: "APPROVED" }, take: 4, orderBy: { rating: "desc" } }),
       prisma.facility.findMany({ take: 3, orderBy: { name: "asc" } }),
     ]);
     return { conditions, medicines, featuredArticles, providers, facilities };
@@ -62,7 +62,6 @@ export default async function HomePage() {
     { title: "Check Your Symptoms", desc: "Answer simple questions to get personalised health guidance", href: "/health/symptom-checker", emoji: "🩺", color: "bg-red-50 text-red-700 border-red-100" },
     { title: "Find a Doctor", desc: "Search PMC registered specialists in your city", href: "/services/doctors", emoji: "👨‍⚕️", color: "bg-emerald-50 text-emerald-700 border-emerald-100" },
     { title: "Find a Hospital", desc: "24/7 emergency rooms & tertiary care centers", href: "/services/hospitals", emoji: "🏥", color: "bg-blue-50 text-blue-700 border-blue-100" },
-    { title: "Explore Medicines", desc: "Uses, safety, and brand names verified by DRAP", href: "/medicines", emoji: "💊", color: "bg-teal-50 text-teal-700 border-teal-100" },
     { title: "Find a Laboratory", desc: "Diagnostic tests, pathology & home sampling", href: "/services/laboratories", emoji: "🔬", color: "bg-purple-50 text-purple-700 border-purple-100" },
     { title: "Understand Symptoms", desc: "Symptom guidance and when to seek urgent care", href: "/health/symptoms", emoji: "📋", color: "bg-amber-50 text-amber-800 border-amber-100" },
     { title: "Book a Consultation", desc: "Schedule in-person clinic visits or video consults", href: "/appointments", emoji: "📅", color: "bg-cyan-50 text-cyan-800 border-cyan-100" },
@@ -268,7 +267,7 @@ export default async function HomePage() {
                 <HoverCard className="h-full">
                   <div className="bg-white rounded-2xl p-5 border border-brand-border h-full flex flex-col justify-between">
                     <div>
-                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-2">PMC Verified</span>
+                      <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-2">Verified Doctor</span>
                       <h3 className="font-bold text-brand-navy text-sm">{dr.title} {dr.fullName}</h3>
                       <p className="text-xs text-brand-teal font-medium mt-0.5">{dr.specialty}</p>
                       <p className="text-xs text-slate-500 mt-2 font-mono">{dr.qualifications}</p>
@@ -366,7 +365,7 @@ export default async function HomePage() {
               <span className="text-xs font-bold uppercase tracking-wider text-brand-mint">Safety & Accountability</span>
               <h2 className="text-2xl sm:text-3xl font-bold mt-1">Trust, transparency &amp; clinical review</h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-2">
-                Sehat Pakistan is designed as an authoritative digital health source. Here is how we safeguard medical accuracy and patient privacy.
+                tandrust.pk is designed as an authoritative digital health source. Here is how we safeguard medical accuracy and patient privacy.
               </p>
             </div>
 

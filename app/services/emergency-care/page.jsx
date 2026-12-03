@@ -4,7 +4,7 @@ import { PhoneCall, AlertTriangle, ShieldCheck, ChevronRight, MapPin, Clock } fr
 const { EMERGENCY_SERVICES } = require("@/lib/constants");
 
 export const metadata = {
-  title: "Emergency Care & Trauma Services in Pakistan | Sehat Pakistan",
+  title: "Emergency Care & Trauma Services in Pakistan | tandrust.pk",
   description: "Verified 24/7 emergency response numbers including Rescue 1122, Edhi 115, and trauma centers.",
 };
 

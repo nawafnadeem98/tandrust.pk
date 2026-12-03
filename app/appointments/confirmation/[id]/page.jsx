@@ -21,7 +21,7 @@ export const revalidate = 0; // Dynamic
 
 export async function generateMetadata({ params }) {
   return {
-    title: `Appointment Receipt #${params.id.slice(0, 8)} | Sehat Pakistan`,
+    title: `Appointment Receipt #${params.id.slice(0, 8)} | tandrust.pk`,
   };
 }
 

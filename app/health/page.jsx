@@ -7,7 +7,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Health A–Z — Conditions, Symptoms & Treatments | Sehat Pakistan",
+  title: "Health A–Z — Conditions, Symptoms & Treatments | tandrust.pk",
   description:
     "Explore evidence-informed health conditions, symptom checkers, and treatments reviewed by certified Pakistani specialists.",
 };

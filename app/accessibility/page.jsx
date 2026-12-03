@@ -3,8 +3,8 @@ import Link from "next/link";
 import { CheckCircle2, ChevronRight, Eye } from "lucide-react";
 
 export const metadata = {
-  title: "Accessibility Statement (WCAG 2.2 AA) | Sehat Pakistan",
-  description: "Sehat Pakistan is committed to making healthcare information accessible to all citizens.",
+  title: "Accessibility Statement (WCAG 2.2 AA) | tandrust.pk",
+  description: "tandrust.pk is committed to making healthcare information accessible to all citizens.",
 };
 
 export default function AccessibilityPage() {
@@ -20,7 +20,7 @@ export default function AccessibilityPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Inclusivity Commitment</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">Accessibility Statement</h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Sehat Pakistan believes that access to vital healthcare guidance is a universal human right. We actively adhere to the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA.
+          tandrust.pk believes that access to vital healthcare guidance is a universal human right. We actively adhere to the Web Content Accessibility Guidelines (WCAG) 2.2 Level AA.
         </p>
       </div>
 

@@ -4,7 +4,7 @@ import { Heart, ChevronRight, PhoneCall, AlertTriangle, ShieldCheck } from "luci
 import FirstAidToolkit from "@/components/emergency/FirstAidToolkit";
 
 export const metadata = {
-  title: "Basic First Aid Protocols & Action Steps | Sehat Pakistan",
+  title: "Basic First Aid Protocols & Action Steps | tandrust.pk",
   description: "Clinically reviewed first-aid steps for CPR, choking relief, severe burns, and bleeding in Pakistan.",
 };
 

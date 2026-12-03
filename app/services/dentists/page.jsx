@@ -6,13 +6,20 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Dental Care & Orthodontic Specialists in Pakistan | Sehat Pakistan",
+  title: "Dental Care & Orthodontic Specialists in Pakistan | tandrust.pk",
   description: "Find verified dentists, dental surgeons, and oral healthcare clinics across Pakistan.",
 };
 
 export default async function DentistsPage() {
   const dentists = await prisma.provider.findMany({
-    where: { specialty: { contains: "Dentist", mode: "insensitive" } },
+    where: {
+      OR: [
+        { doctorType: "DENTIST" },
+        { specialty: { contains: "Dentist", mode: "insensitive" } },
+      ],
+      isVerified: true,
+      verificationStatus: "APPROVED",
+    },
   });
 
   return (
@@ -39,7 +46,7 @@ export default async function DentistsPage() {
             <Smile className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="font-semibold text-brand-navy">Dental Directory</p>
             <p className="text-xs text-brand-muted max-w-md mx-auto">
-              Dental clinics and hospital oral surgery wards are available across Karachi, Lahore, and Islamabad.
+              Dental clinics and hospital oral surgery wards are available across Punjab, including Lahore, Faisalabad, Rawalpindi and Multan.
             </p>
             <Link href="/services/doctors" className="inline-block mt-2 px-4 py-2 bg-brand-teal text-white rounded-xl text-xs font-semibold">
               Browse Doctors Directory

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 const { prisma } = require("@/lib/prisma");
 
 export async function GET() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://sehatpakistan.pk";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://tandrust.pk";
 
   const staticUrls = [
     "",
@@ -43,7 +43,7 @@ export async function GET() {
         select: { slug: true, updatedAt: true },
       }),
       prisma.provider.findMany({
-        where: { isVerified: true },
+        where: { isVerified: true, verificationStatus: "APPROVED" },
         select: { slug: true, updatedAt: true },
       }),
     ]);

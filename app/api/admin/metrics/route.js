@@ -19,8 +19,8 @@ export async function GET(request) {
       recentAuditLogs,
     ] = await Promise.all([
       prisma.user.count(),
-      prisma.provider.count(),
-      prisma.provider.count({ where: { verificationStatus: "PENDING" } }),
+      prisma.provider.count({ where: { isVerified: true, verificationStatus: "APPROVED" } }),
+      prisma.provider.count({ where: { verificationStatus: { in: ["PENDING", "UNDER_REVIEW", "NEEDS_INFO"] } } }),
       prisma.appointment.count(),
       prisma.healthArticle.count(),
       prisma.feedbackSubmission.count({ where: { status: "PENDING" } }),

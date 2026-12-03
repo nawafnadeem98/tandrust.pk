@@ -27,6 +27,7 @@ export default function ProviderDashboardPage() {
 
   const [appointments, setAppointments] = useState([]);
   const [providerProfile, setProviderProfile] = useState(null);
+  const [verificationApplication, setVerificationApplication] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("appointments");
 
@@ -108,10 +109,16 @@ export default function ProviderDashboardPage() {
   const fetchProviderData = async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/appointments");
-      if (res.ok) {
+      if (user?.provider?.isVerified && user.provider.verificationStatus === "APPROVED") {
+        const res = await fetch("/api/appointments");
+        if (res.ok) {
+          const d = await res.json();
+          setAppointments(d.appointments || []);
+        }
+      } else {
+        const res = await fetch("/api/provider/application");
         const d = await res.json();
-        setAppointments(d.appointments || []);
+        if (res.ok) setVerificationApplication(d.application);
       }
       setProviderProfile(user.provider || null);
     } catch (e) {
@@ -130,6 +137,83 @@ export default function ProviderDashboardPage() {
   }
 
   if (!user) return null;
+  if (user.role !== "PROVIDER") {
+    router.replace("/");
+    return null;
+  }
+
+  if (!providerProfile?.isVerified || providerProfile?.verificationStatus !== "APPROVED") {
+    const application = verificationApplication;
+    const statusLabels = {
+      PENDING: "Pending verification",
+      UNDER_REVIEW: "Under review",
+      NEEDS_INFO: "Additional information requested",
+      REJECTED: "Application rejected",
+      SUSPENDED: "Account suspended",
+    };
+    return (
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs">
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Doctor verification</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">Your application is not yet approved</h1>
+          <p className="text-sm text-brand-muted mt-2">
+            Your doctor profile is private and appointments are disabled until an authorized administrator completes the manual verification.
+          </p>
+        </div>
+        <section className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-5">
+          <div className="flex flex-wrap justify-between gap-3 items-center border-b border-brand-border pb-4">
+            <div>
+              <p className="text-xs text-brand-muted">Verification status</p>
+              <p className="mt-1 text-lg font-bold text-brand-navy">
+                {statusLabels[application?.verificationStatus || providerProfile?.verificationStatus] || "Pending verification"}
+              </p>
+            </div>
+            <a href="https://www.pmdc.pk/" target="_blank" rel="noreferrer" className="text-xs text-brand-teal underline font-semibold">
+              Official PMDC register
+            </a>
+          </div>
+          <dl className="grid sm:grid-cols-2 gap-4 text-xs">
+            <div><dt className="text-brand-muted">PMDC registration number</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmcNumber || providerProfile?.pmcNumber || "—"}</dd></div>
+            <div><dt className="text-brand-muted">Registration number recorded in PMDC check</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcRegisteredNumber || "Not yet checked"}</dd></div>
+            <div><dt className="text-brand-muted">PMDC check</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcVerificationResult || "Not yet recorded — manual check required"}</dd></div>
+            <div><dt className="text-brand-muted">Application submitted</dt><dd className="font-semibold text-brand-navy mt-1">{application?.createdAt ? new Date(application.createdAt).toLocaleString() : "—"}</dd></div>
+            <div><dt className="text-brand-muted">License status recorded</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcLicenseStatus || "Not yet checked"}</dd></div>
+            <div><dt className="text-brand-muted">License validity</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcLicenseValidUntil ? new Date(application.pmdcLicenseValidUntil).toLocaleDateString() : "Not yet checked"}</dd></div>
+            <div><dt className="text-brand-muted">Name in PMDC register</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcRegisteredName || "Not yet checked"}</dd></div>
+            <div><dt className="text-brand-muted">Qualification in PMDC register</dt><dd className="font-semibold text-brand-navy mt-1">{application?.pmdcQualification || "Not yet checked"}</dd></div>
+          </dl>
+          {application?.verificationNotes && (
+            <div className={`p-4 rounded-xl text-sm ${application.verificationStatus === "REJECTED" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-900"}`}>
+              <p className="font-bold">Administrator feedback</p><p className="mt-1">{application.verificationNotes}</p>
+            </div>
+          )}
+          <div>
+            <h2 className="text-sm font-bold text-brand-navy mb-2">Submitted documents</h2>
+            {application?.verificationDocuments?.length ? (
+              <ul className="space-y-2 text-xs">
+                {application.verificationDocuments.map((document) => (
+                  <li key={document.id} className="flex justify-between gap-3 p-3 bg-brand-bg rounded-xl">
+                    <span className="font-semibold text-brand-navy">{document.type.startsWith("ADDITIONAL_") ? "Additional requested document" : document.type.replaceAll("_", " ")}</span>
+                    <span className="text-brand-muted text-right">{document.fileName} · {(document.fileSize / 1024 / 1024).toFixed(1)} MB</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="text-xs text-brand-muted">Document list is unavailable. Reload the page or contact support.</p>}
+          </div>
+          {application?.missingDocuments?.length > 0 && (
+            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+              <strong>Missing documents:</strong> {application.missingDocuments.map((item) => item.replaceAll("_", " ")).join(", ")}
+            </div>
+          )}
+          {["REJECTED", "NEEDS_INFO", "PENDING"].includes(application?.verificationStatus) && (
+            <Link href="/provider-verification" className="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-teal text-white rounded-xl text-xs font-bold">
+              Update and resubmit application
+            </Link>
+          )}
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -140,7 +224,7 @@ export default function ProviderDashboardPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-brand-teal bg-brand-mint px-2.5 py-0.5 rounded-full">
               Doctor Clinical Portal
             </span>
-            <span className="text-xs text-brand-muted">• PMC Verified Practitioner</span>
+            {providerProfile?.isVerified && <span className="text-xs text-brand-muted">• PMDC details manually verified</span>}
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy">
             {user.provider?.title || "Dr."} {user.name}
@@ -154,7 +238,7 @@ export default function ProviderDashboardPage() {
         <div className="flex items-center gap-3">
           <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
-            <span>Practice Verified</span>
+            <span>            Verified Doctor</span>
           </span>
         </div>
       </div>

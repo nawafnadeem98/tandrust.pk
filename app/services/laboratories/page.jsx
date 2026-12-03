@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Diagnostic Laboratories & Pathology Centers | Sehat Pakistan",
+  title: "Diagnostic Laboratories & Pathology Centers | tandrust.pk",
   description:
     "Find ISO 15189 accredited pathology laboratories, radiology scan centers, and home sample collection across Pakistan.",
 };

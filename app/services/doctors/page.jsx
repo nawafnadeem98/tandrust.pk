@@ -16,9 +16,9 @@ const { PAKISTAN_CITIES, HEALTHCARE_SPECIALTIES } = require("@/lib/constants");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Find Verified Doctors & Specialists in Pakistan | Sehat Pakistan",
+  title: "Find Verified Doctors & Specialists in Pakistan | tandrust.pk",
   description:
-    "Search PMDC/PMC verified specialist doctors across Karachi, Lahore, Islamabad, Peshawar, Quetta, and other major Pakistani cities.",
+    "Search PMDC/PMC verified specialist doctors across Punjab, including Lahore, Faisalabad, Rawalpindi and Multan.",
 };
 
 export default async function DoctorsDirectoryPage({ searchParams }) {
@@ -28,12 +28,17 @@ export default async function DoctorsDirectoryPage({ searchParams }) {
 
   const where = {
     isVerified: true,
+    verificationStatus: "APPROVED",
     ...(query
       ? {
           OR: [
             { fullName: { contains: query, mode: "insensitive" } },
             { specialty: { contains: query, mode: "insensitive" } },
+            { subSpecialties: { contains: query, mode: "insensitive" } },
             { qualifications: { contains: query, mode: "insensitive" } },
+            { city: { contains: query, mode: "insensitive" } },
+            { province: { contains: query, mode: "insensitive" } },
+            { clinicAddress: { contains: query, mode: "insensitive" } },
           ],
         }
       : {}),
@@ -158,7 +163,7 @@ export default async function DoctorsDirectoryPage({ searchParams }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2">
-                      <ShieldCheck className="w-3 h-3" /> PMC Verified
+                      <ShieldCheck className="w-3 h-3" /> Verified Doctor
                     </span>
                     <h2 className="font-bold text-brand-navy text-lg">
                       {dr.title} {dr.fullName}

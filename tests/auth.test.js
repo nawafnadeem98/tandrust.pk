@@ -21,7 +21,7 @@ describe("Authentication & Security Tests", () => {
   test("signToken generates valid signed JWT and verifyToken extracts payload", async () => {
     const payload = {
       id: "user-123",
-      email: "test@sehatpakistan.pk",
+      email: "test@tandrust.pk",
       role: "PATIENT",
     };
 

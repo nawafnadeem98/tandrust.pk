@@ -22,7 +22,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Healthcare Services Directory in Pakistan | Sehat Pakistan",
+  title: "Healthcare Services Directory in Pakistan | tandrust.pk",
   description:
     "Find verified doctors, tertiary hospitals, diagnostic laboratories, 24/7 pharmacies, and telehealth services across Pakistan.",
 };
@@ -122,7 +122,7 @@ export default async function ServicesHubPage() {
           Healthcare Services in Pakistan
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-3xl leading-relaxed">
-          Locate verified medical specialists, tertiary hospital departments, ISO-accredited diagnostic labs, and licensed pharmacies in Karachi, Lahore, Islamabad, Peshawar, Quetta, and across Pakistan.
+          Locate verified medical specialists, tertiary hospital departments, ISO-accredited diagnostic labs, and licensed pharmacies in Lahore, Faisalabad, Rawalpindi, Multan and across Punjab.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-2">

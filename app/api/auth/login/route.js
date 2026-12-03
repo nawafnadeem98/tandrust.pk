@@ -3,6 +3,7 @@ const { prisma } = require("@/lib/prisma");
 const { comparePassword, signToken, COOKIE_NAME } = require("@/lib/auth");
 const { loginSchema } = require("@/lib/validations");
 const { logAudit } = require("@/lib/audit");
+const { sanitizeProvider } = require("@/lib/doctorPrivacy");
 
 export async function POST(request) {
   try {
@@ -63,6 +64,7 @@ export async function POST(request) {
     });
 
     const { passwordHash: _, ...safeUser } = user;
+    if (safeUser.provider) safeUser.provider = sanitizeProvider(safeUser.provider);
 
     const response = NextResponse.json(
       { success: true, message: "Signed in successfully", user: safeUser },

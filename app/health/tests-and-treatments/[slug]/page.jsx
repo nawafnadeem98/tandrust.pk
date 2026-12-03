@@ -5,7 +5,7 @@ import { ChevronRight, FlaskConical, Clock, ShieldCheck, Stethoscope } from "luc
 export async function generateMetadata({ params }) {
   const formatted = params.slug.replace(/-/g, " ");
   return {
-    title: `${formatted.toUpperCase()} — Patient Guide | Sehat Pakistan`,
+    title: `${formatted.toUpperCase()} — Patient Guide | tandrust.pk`,
     description: `Understand the purpose, preparation, risks, and results interpretation for ${formatted}.`,
   };
 }

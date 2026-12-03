@@ -4,8 +4,8 @@ import { PhoneCall, AlertOctagon, Heart, ShieldAlert, ArrowRight, ChevronRight, 
 const { EMERGENCY_SERVICES } = require("@/lib/constants");
 
 export const metadata = {
-  title: "Emergency Help & Verified Helplines | Sehat Pakistan",
-  description: "Immediate emergency numbers for Rescue 1122, Edhi 115, Chhipa, and mental health crisis support across Pakistan.",
+  title: "Emergency Help & Verified Helplines | tandrust.pk",
+  description: "Immediate emergency numbers for Rescue 1122, Edhi 115 and mental health crisis support in Punjab.",
 };
 
 export default function EmergencyHubPage() {
@@ -38,14 +38,14 @@ export default function EmergencyHubPage() {
         </p>
 
         {/* Large One-Tap Calling Buttons */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <a
             href="tel:1122"
             className="p-5 bg-white text-red-700 hover:bg-red-50 rounded-2xl text-center shadow-lg transition-transform active:scale-95 flex flex-col items-center justify-center"
           >
             <PhoneCall className="w-6 h-6 mb-1 text-red-600" />
             <span className="text-2xl font-black">Rescue 1122</span>
-            <span className="text-xs text-slate-600 font-semibold mt-0.5">Punjab, KP, ICT, Balochistan</span>
+            <span className="text-xs text-slate-600 font-semibold mt-0.5">Punjab</span>
           </a>
 
           <a
@@ -57,14 +57,6 @@ export default function EmergencyHubPage() {
             <span className="text-xs text-red-200 font-semibold mt-0.5">Nationwide Ambulance Fleet</span>
           </a>
 
-          <a
-            href="tel:1020"
-            className="p-5 bg-slate-900 text-white hover:bg-black rounded-2xl text-center shadow-lg transition-transform active:scale-95 flex flex-col items-center justify-center border border-slate-700"
-          >
-            <PhoneCall className="w-6 h-6 mb-1 text-emerald-400" />
-            <span className="text-2xl font-black">Chhipa 1020</span>
-            <span className="text-xs text-slate-300 font-semibold mt-0.5">Karachi & Sindh Response</span>
-          </a>
         </div>
       </div>
 

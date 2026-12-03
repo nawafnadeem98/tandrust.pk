@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Flame, ChevronRight, ArrowRight } from "lucide-react";
 
 export const metadata = {
-  title: "Physical Activity & Exercise in Pakistan | Sehat Pakistan",
+  title: "Physical Activity & Exercise in Pakistan | tandrust.pk",
   description: "Brisk walking, aerobic fitness, and overcoming sedentary habits in Pakistan.",
 };
 

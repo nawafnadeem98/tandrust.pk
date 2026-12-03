@@ -3,8 +3,8 @@ import Link from "next/link";
 import { UserCheck, ShieldCheck, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Medical Review Policy & Clinical Board | Sehat Pakistan",
-  description: "Learn about the clinical board and medical review standards at Sehat Pakistan.",
+  title: "Medical Review Policy & Clinical Board | tandrust.pk",
+  description: "Learn about the clinical board and medical review standards at tandrust.pk.",
 };
 
 export default function MedicalReviewPolicyPage() {

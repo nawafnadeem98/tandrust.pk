@@ -23,10 +23,10 @@ export async function generateMetadata({ params }) {
     where: { slug: params.slug },
   });
 
-  if (!condition) return { title: "Condition Not Found — Sehat Pakistan" };
+  if (!condition) return { title: "Condition Not Found — tandrust.pk" };
 
   return {
-    title: `${condition.name} — Symptoms, Diagnosis & Treatment | Sehat Pakistan`,
+    title: `${condition.name} — Symptoms, Diagnosis & Treatment | tandrust.pk`,
     description: condition.overview.slice(0, 160),
   };
 }
@@ -282,7 +282,7 @@ export default async function ConditionDetailPage({ params }) {
       >
         <p className="font-bold text-brand-navy">Medical Disclaimer for Patients in Pakistan:</p>
         <p className="leading-relaxed">
-          The information contained on Sehat Pakistan is for educational and public health awareness purposes only.
+          The information contained on tandrust.pk is for educational and public health awareness purposes only.
           It is not intended to be a substitute for direct clinical examination, diagnostic workup, or personalized prescription
           by a registered doctor or healthcare specialist. Always consult a PMDC-registered physician with any questions you may have
           regarding a medical condition.

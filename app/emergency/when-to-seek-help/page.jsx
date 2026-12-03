@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShieldAlert, ChevronRight, PhoneCall, AlertOctagon } from "lucide-react";
 
 export const metadata = {
-  title: "When to Seek Emergency Help | Sehat Pakistan",
+  title: "When to Seek Emergency Help | tandrust.pk",
   description: "Red-flag symptoms that require immediate emergency evaluation in Pakistan.",
 };
 

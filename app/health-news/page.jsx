@@ -7,7 +7,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Public Health News & Clinical Bulletins | Sehat Pakistan",
+  title: "Public Health News & Clinical Bulletins | tandrust.pk",
   description: "Verified public health updates, seasonal outbreak surveillance, and clinical research news from Pakistan.",
 };
 

@@ -65,7 +65,7 @@ export default function FeedbackPage() {
             <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
             <h2 className="text-xl font-bold text-brand-navy">Thank You for Your Feedback!</h2>
             <p className="text-xs text-brand-muted leading-relaxed">
-              Your report has been logged and assigned to our clinical review team. Continuous peer feedback keeps Sehat Pakistan safe and reliable.
+              Your report has been logged and assigned to our clinical review team. Continuous peer feedback keeps tandrust.pk safe and reliable.
             </p>
             <Link
               href="/"

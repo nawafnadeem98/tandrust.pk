@@ -3,22 +3,22 @@ import Link from "next/link";
 import { HelpCircle, Search, Calendar, ShieldCheck, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Help & Frequently Asked Questions | Sehat Pakistan",
-  description: "How to use Sehat Pakistan: search health topics, find PMC doctors, and book appointments.",
+  title: "Help & Frequently Asked Questions | tandrust.pk",
+  description: "How to use tandrust.pk: search health topics, find PMC doctors, and book appointments.",
 };
 
 export default function HelpPage() {
   const faqs = [
     {
-      q: "Is Sehat Pakistan affiliated with any specific hospital or drug company?",
-      a: "No. Sehat Pakistan is an independent digital healthcare portal. We do not accept pharmaceutical advertising, nor are doctor recommendations based on sponsorship.",
+      q: "Is tandrust.pk affiliated with any specific hospital or drug company?",
+      a: "No. tandrust.pk is an independent digital healthcare portal. We do not accept pharmaceutical advertising, nor are doctor recommendations based on sponsorship.",
     },
     {
       q: "How are doctor qualifications verified?",
       a: "Our provider verification desk verifies that every listed medical doctor possesses valid PMC / PMDC registration numbers and recognized postgraduate degrees (e.g. FCPS, MRCP, MCPS).",
     },
     {
-      q: "Can I use Sehat Pakistan for medical emergencies?",
+      q: "Can I use tandrust.pk for medical emergencies?",
       a: "No website can substitute for immediate hands-on emergency resuscitation. If you are experiencing chest pain, difficulty breathing, or severe trauma, dial Rescue 1122 or Edhi 115 immediately.",
     },
     {

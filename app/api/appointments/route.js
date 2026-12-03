@@ -49,6 +49,13 @@ export async function GET(request) {
       if (!provider) {
         return NextResponse.json({ appointments: [] });
       }
+      if (!provider.isVerified || provider.verificationStatus !== "APPROVED") {
+        return NextResponse.json({ appointments: [] });
+      }
+      if ((isTelehealth && (!provider.telehealthEnabled || provider.consultationType === "IN_PERSON")) ||
+        (!isTelehealth && provider.consultationType === "ONLINE")) {
+        return NextResponse.json({ error: "The selected consultation type is not offered by this doctor." }, { status: 400 });
+      }
 
       appointments = await prisma.appointment.findMany({
         where: { providerId: provider.id },
@@ -127,6 +134,12 @@ export async function POST(request) {
         { status: 404 }
       );
     }
+    if (!provider.isVerified || provider.verificationStatus !== "APPROVED") {
+      return NextResponse.json(
+        { error: "This doctor's profile is not currently accepting appointments." },
+        { status: 403 }
+      );
+    }
 
     // Atomic transaction checking double booking and inserting
     const newAppointment = await prisma.$transaction(async (tx) => {
@@ -161,12 +174,22 @@ export async function POST(request) {
           fee: provider.consultationFee,
           isTelehealth,
           telehealthLink: isTelehealth
-            ? `https://telehealth.sehatpakistan.pk/room/${providerId.slice(0, 8)}-${Date.now().toString(36)}`
+            ? `https://telehealth.tandrust.pk/room/${providerId.slice(0, 8)}-${Date.now().toString(36)}`
             : null,
           status: "CONFIRMED",
         },
         include: {
-          provider: true,
+          provider: {
+            select: {
+              id: true,
+              title: true,
+              fullName: true,
+              specialty: true,
+              city: true,
+              clinicAddress: true,
+              phone: true,
+            },
+          },
           facility: true,
         },
       });
@@ -247,11 +270,17 @@ export async function PATCH(request) {
 
     // Authorization check: patient or provider or admin
     const isOwner = appointment.patientId === user.id;
-    const isProvider = user.role === "PROVIDER";
+    const assignedProvider = user.role === "PROVIDER"
+      ? await prisma.provider.findFirst({ where: { userId: user.id }, select: { id: true, isVerified: true } })
+      : null;
+    const isProvider = Boolean(assignedProvider && assignedProvider.id === appointment.providerId);
     const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user.role);
 
     if (!isOwner && !isProvider && !isAdmin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+    if (isProvider && !assignedProvider.isVerified) {
+      return NextResponse.json({ error: "Doctor verification is required to manage appointments." }, { status: 403 });
     }
 
     if (action === "CONFIRM") {

@@ -12,7 +12,7 @@ export default async function BookByProviderIdPage({ params }) {
     include: { facility: true },
   });
 
-  if (!provider) notFound();
+  if (!provider || !provider.isVerified || provider.verificationStatus !== "APPROVED") notFound();
 
   // Redirect to friendly slug URL or render directly
   redirect(`/services/${provider.slug}`);

@@ -30,7 +30,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: true,
-        message: "Thank you for helping us improve Sehat Pakistan. Our editorial team reviews all submissions.",
+        message: "Thank you for helping us improve tandrust.pk. Our editorial team reviews all submissions.",
         feedbackId: feedback.id,
       },
       { status: 201 }

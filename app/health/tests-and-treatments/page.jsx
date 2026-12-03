@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Medical Tests, Procedures & Treatments | Sehat Pakistan",
+  title: "Medical Tests, Procedures & Treatments | tandrust.pk",
   description:
     "Comprehensive guides to common medical tests, laboratory investigations, surgical procedures, and clinical treatments in Pakistan.",
 };

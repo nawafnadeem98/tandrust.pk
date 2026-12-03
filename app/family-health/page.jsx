@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Family Health — Maternal, Pediatric & Geriatric Care | Sehat Pakistan",
+  title: "Family Health — Maternal, Pediatric & Geriatric Care | tandrust.pk",
   description:
     "Evidence-informed guidance on pregnancy, newborn care, Pakistan EPI vaccinations, women's health, and healthy ageing.",
 };

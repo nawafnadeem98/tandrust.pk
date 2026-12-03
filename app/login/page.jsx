@@ -108,7 +108,7 @@ function LoginForm() {
           ) : (
             <ArrowRight className="w-4 h-4" />
           )}
-          <span>Sign In to Sehat Pakistan</span>
+          <span>Sign In to tandrust.pk</span>
         </button>
       </form>
 
@@ -117,13 +117,13 @@ function LoginForm() {
         <p className="font-bold text-brand-navy">Quick Demonstration Accounts:</p>
         <div className="space-y-1 text-brand-muted">
           <p>
-            • <strong>Patient:</strong> patient@sehatpakistan.pk / Pakistan123!
+            • <strong>Patient:</strong> patient@tandrust.pk / Pakistan123!
           </p>
           <p>
-            • <strong>Doctor / Reviewer:</strong> reviewer@sehatpakistan.pk / Pakistan123!
+            • <strong>Doctor / Reviewer:</strong> reviewer@tandrust.pk / Pakistan123!
           </p>
           <p>
-            • <strong>Super Admin:</strong> admin@sehatpakistan.pk / Admin123!@#
+            • <strong>Super Admin:</strong> admin@tandrust.pk / Admin123!@#
           </p>
         </div>
       </div>

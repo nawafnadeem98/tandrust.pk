@@ -7,7 +7,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Live Well — Evidence-Informed Healthy Living in Pakistan | Sehat Pakistan",
+  title: "Live Well — Evidence-Informed Healthy Living in Pakistan | tandrust.pk",
   description:
     "Practical guides on healthy eating, smog safety, sleep hygiene, physical exercise, and preventive health tailored for Pakistani lifestyles.",
 };

@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Preventive Healthcare & Smog Guidance | Sehat Pakistan",
+  title: "Preventive Healthcare & Smog Guidance | tandrust.pk",
   description: "Protecting against winter smog in Punjab, dengue mosquito safety, and routine adult screenings.",
 };
 

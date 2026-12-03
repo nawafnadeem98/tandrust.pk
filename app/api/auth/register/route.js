@@ -18,6 +18,13 @@ export async function POST(request) {
 
     const { name, email, password, phone, city, province, language, role } = result.data;
 
+    if (role === "PROVIDER") {
+      return NextResponse.json(
+        { error: "Doctor accounts must complete the doctor verification application." },
+        { status: 400 }
+      );
+    }
+
     // Check if email already registered
     const existing = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
@@ -42,7 +49,7 @@ export async function POST(request) {
         city: city || null,
         province: province || null,
         language,
-        role: role === "PROVIDER" ? "PROVIDER" : "PATIENT",
+        role: "PATIENT",
         profile: {
           create: {},
         },

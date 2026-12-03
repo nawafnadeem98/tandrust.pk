@@ -6,14 +6,14 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Book & Manage Doctor Appointments | Sehat Pakistan",
+  title: "Book & Manage Doctor Appointments | tandrust.pk",
   description:
     "Schedule verified in-person hospital visits or private video consultations with PMC registered doctors in Pakistan.",
 };
 
 export default async function AppointmentsHubPage() {
   const doctors = await prisma.provider.findMany({
-    where: { isVerified: true },
+    where: { isVerified: true, verificationStatus: "APPROVED" },
     take: 6,
     orderBy: { rating: "desc" },
   });
@@ -73,7 +73,7 @@ export default async function AppointmentsHubPage() {
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">
-                      PMC Verified
+                      tandrust.pk Verified Doctor
                     </span>
                     <h3 className="font-bold text-brand-navy text-lg">{dr.title} {dr.fullName}</h3>
                     <p className="text-xs text-brand-teal font-semibold mt-0.5">{dr.specialty}</p>

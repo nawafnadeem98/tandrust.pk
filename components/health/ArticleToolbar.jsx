@@ -47,7 +47,7 @@ export default function ArticleToolbar({ title, articleId, articleType = "CONDIT
       return;
     }
 
-    const textToRead = textContent || `${title}. Welcome to Sehat Pakistan medical awareness portal.`;
+    const textToRead = textContent || `${title}. Welcome to tandrust.pk medical awareness portal.`;
     const utterance = new SpeechSynthesisUtterance(textToRead);
     utterance.rate = 0.95;
     utterance.pitch = 1.0;
@@ -78,7 +78,7 @@ export default function ArticleToolbar({ title, articleId, articleType = "CONDIT
       } else {
         // If not logged in, prompt user
         if (res.status === 401) {
-          alert("Please sign in to your My Sehat Pakistan account to bookmark articles.");
+          alert("Please sign in to your My tandrust.pk account to bookmark articles.");
         }
       }
     } catch (e) {
@@ -166,7 +166,7 @@ export default function ArticleToolbar({ title, articleId, articleType = "CONDIT
               ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
               : "bg-white border border-brand-border hover:bg-slate-50 text-brand-navy"
           }`}
-          title="Save to My Sehat Account"
+          title="Save to My tandrust.pk Account"
         >
           {saving ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

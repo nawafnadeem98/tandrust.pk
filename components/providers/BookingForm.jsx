@@ -16,7 +16,13 @@ export default function BookingForm({ provider }) {
     return tomorrow.toISOString().split("T")[0];
   });
   const [selectedSlot, setSelectedSlot] = useState("10:00 AM");
-  const [isTelehealth, setIsTelehealth] = useState(false);
+  const [isTelehealth, setIsTelehealth] = useState(provider.consultationType === "ONLINE");
+  const supportsOnline = provider.consultationType
+    ? ["ONLINE", "BOTH"].includes(provider.consultationType)
+    : provider.telehealthEnabled;
+  const supportsInPerson = provider.consultationType
+    ? ["IN_PERSON", "BOTH"].includes(provider.consultationType)
+    : true;
   const [patientName, setPatientName] = useState(user?.name || "");
   const [patientPhone, setPatientPhone] = useState(user?.phone || "");
   const [patientEmail, setPatientEmail] = useState(user?.email || "");
@@ -123,7 +129,7 @@ export default function BookingForm({ provider }) {
       <div className="space-y-2">
         <label className="text-xs font-semibold text-brand-navy block">Consultation Type</label>
         <div className="grid grid-cols-2 gap-2 text-xs">
-          <button
+          {supportsInPerson && <button
             type="button"
             onClick={() => setIsTelehealth(false)}
             className={`py-2.5 px-3 rounded-xl border font-semibold transition-all ${
@@ -133,8 +139,8 @@ export default function BookingForm({ provider }) {
             }`}
           >
             🏥 In-Person Clinic Visit
-          </button>
-          <button
+          </button>}
+          {supportsOnline && <button
             type="button"
             onClick={() => setIsTelehealth(true)}
             className={`py-2.5 px-3 rounded-xl border font-semibold transition-all ${
@@ -144,7 +150,7 @@ export default function BookingForm({ provider }) {
             }`}
           >
             📹 Online Video Consult
-          </button>
+          </button>}
         </div>
       </div>
 

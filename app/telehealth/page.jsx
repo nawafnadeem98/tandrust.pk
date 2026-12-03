@@ -6,13 +6,13 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Telehealth Virtual Care Network | Sehat Pakistan",
+  title: "Telehealth Virtual Care Network | tandrust.pk",
   description: "Secure, encrypted video appointments with PMDC certified specialists across Pakistan.",
 };
 
 export default async function TelehealthLandingPage() {
   const providers = await prisma.provider.findMany({
-    where: { telehealthEnabled: true, isVerified: true },
+    where: { telehealthEnabled: true, isVerified: true, verificationStatus: "APPROVED" },
     take: 6,
     orderBy: { rating: "desc" },
   });
@@ -24,7 +24,7 @@ export default async function TelehealthLandingPage() {
           Encrypted Healthcare Consultations
         </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">
-          Sehat Pakistan Telehealth
+          tandrust.pk Telehealth
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl leading-relaxed">
           Access specialized clinical care from anywhere in Pakistan. High-definition video, audio, and secure file sharing with verified doctors without sitting in waiting rooms.

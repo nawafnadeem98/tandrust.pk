@@ -56,12 +56,6 @@ export default function Footer() {
             >
               Edhi 115
             </a>
-            <a
-              href="tel:1020"
-              className="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-2.5 py-1 rounded-md text-xs transition-colors"
-            >
-              Chhipa 1020
-            </a>
           </div>
         </div>
       </div>
@@ -152,18 +146,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/medicines" className="hover:text-brand-mint transition-colors">
-                  Medicines A–Z (DRAP)
-                </Link>
-              </li>
-              <li>
                 <Link href="/family-health/vaccinations" className="hover:text-brand-mint transition-colors">
                   Pakistan EPI Vaccinations
-                </Link>
-              </li>
-              <li>
-                <Link href="/health-news" className="hover:text-brand-mint transition-colors">
-                  Public Health News
                 </Link>
               </li>
             </ul>

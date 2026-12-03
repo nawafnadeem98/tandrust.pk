@@ -20,23 +20,42 @@ export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
   const provider = await prisma.provider.findUnique({
-    where: { slug: params.slug },
+    where: { slug: params.slug, isVerified: true, verificationStatus: "APPROVED" },
   });
 
-  if (!provider) return { title: "Doctor Not Found — Sehat Pakistan" };
+  if (!provider) return { title: "Doctor Not Found — tandrust.pk" };
 
   return {
-    title: `${provider.title} ${provider.fullName} (${provider.specialty}) — Sehat Pakistan`,
+    title: `${provider.title} ${provider.fullName} (${provider.specialty}) — tandrust.pk`,
     description: `Book consultation with ${provider.title} ${provider.fullName} in ${provider.city}. PMC Number: ${provider.pmcNumber}. Fee: PKR ${provider.consultationFee}.`,
   };
 }
 
 export default async function ProviderDetailPage({ params }) {
   const provider = await prisma.provider.findUnique({
-    where: { slug: params.slug },
-    include: {
-      facility: true,
-      availabilities: true,
+    where: { slug: params.slug, isVerified: true, verificationStatus: "APPROVED" },
+    select: {
+      id: true,
+      title: true,
+      fullName: true,
+      slug: true,
+      pmcNumber: true,
+      specialty: true,
+      subSpecialties: true,
+      experienceYears: true,
+      qualifications: true,
+      bio: true,
+      consultationFee: true,
+      rating: true,
+      reviewCount: true,
+      telehealthEnabled: true,
+      consultationType: true,
+      clinicAddress: true,
+      area: true,
+      city: true,
+      province: true,
+      facilityId: true,
+      facility: { select: { name: true } },
     },
   });
 
@@ -62,7 +81,7 @@ export default async function ProviderDetailPage({ params }) {
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                <ShieldCheck className="w-4 h-4" /> PMDC / PMC Verified Practitioner
+                <ShieldCheck className="w-4 h-4" /> tandrust.pk Verified Doctor
               </span>
               <div className="flex items-center gap-1 text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">
                 <Star className="w-3.5 h-3.5 fill-current text-amber-500" />
@@ -87,8 +106,8 @@ export default async function ProviderDetailPage({ params }) {
             {/* Qualifications & PMC Number */}
             <div className="p-4 bg-brand-bg rounded-2xl border border-brand-border/70 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-brand-muted">PMC Registration Number:</span>
-                <span className="font-mono font-bold text-brand-navy">{provider.pmcNumber || "Verified Under Review"}</span>
+                <span className="text-brand-muted">PMDC Registration Number:</span>
+                <span className="font-mono font-bold text-brand-navy">{provider.pmcNumber || "—"}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-brand-muted">Clinical Experience:</span>
@@ -105,9 +124,7 @@ export default async function ProviderDetailPage({ params }) {
               <h3 className="text-sm font-bold text-brand-navy uppercase tracking-wider text-[11px]">
                 Professional Biography
               </h3>
-              <p className="text-sm text-brand-text leading-relaxed">
-                {provider.bio}
-              </p>
+              {provider.bio && <p className="text-sm text-brand-text leading-relaxed">{provider.bio}</p>}
             </div>
 
             {/* Practice Location & Hospital Affiliation */}
@@ -118,7 +135,7 @@ export default async function ProviderDetailPage({ params }) {
               <div className="flex items-start gap-2 text-brand-text">
                 <MapPin className="w-4 h-4 text-brand-teal flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold">{provider.clinicAddress}</p>
+                  {provider.clinicAddress && <p className="font-semibold">{provider.clinicAddress}</p>}
                   <p className="text-brand-muted">{provider.area}, {provider.city}, {provider.province}</p>
                 </div>
               </div>

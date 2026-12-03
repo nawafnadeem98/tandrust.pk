@@ -18,19 +18,21 @@ import {
 } from "lucide-react";
 import ClinicalCallout from "@/components/ui/ClinicalCallout";
 import { useLanguage } from "@/context/LanguageContext";
+import { getSymptoms, ageGroupFromAge } from "@/lib/symptomData";
 
 export default function SymptomCheckerPage() {
   const { isUrdu } = useLanguage();
   const [step, setStep] = useState(1);
   const [patientData, setPatientData] = useState({
-    ageGroup: "adult", // "child" | "adult" | "senior"
+    ageGroup: "adult", // "child" (0-12) | "teen" (13-17) | "adult" (18-59) | "senior" (60+)
+    age: "",
     gender: "male",
     symptomCategory: "",
     hasRedFlags: false,
     hasUrgentSigns: false,
   });
 
-  const symptomOptions = [
+  const baseSymptoms = [
     {
       id: "chest_pain",
       label: "Chest Pain / Heart Symptoms",
@@ -80,6 +82,7 @@ export default function SymptomCheckerPage() {
       urgentQuestion: "Is the child producing no tears, having dry diapers for > 8 hours (dehydration)?",
     },
   ];
+  const symptomOptions = getSymptoms(patientData, baseSymptoms);
 
   const selectedSymptom = symptomOptions.find((s) => s.id === patientData.symptomCategory);
 
@@ -118,10 +121,10 @@ export default function SymptomCheckerPage() {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">
-          Sehat 1122 Symptom Checker
+          tandrust.pk Symptom Checker
         </h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Inspired by NHS 111 Online and tailored for Pakistan. Answer a few clinical questions to determine whether you need emergency rescue dispatch, an urgent clinic visit, or safe home self-care.
+          Answer a few clinical questions to determine whether you need emergency rescue dispatch, an urgent clinic visit, or safe home self-care.
         </p>
 
         {/* Immediate disclaimer banner */}
@@ -146,12 +149,17 @@ export default function SymptomCheckerPage() {
 
           <div className="space-y-4 text-xs">
             <div>
-              <label className="font-semibold text-brand-navy block mb-2">Age Bracket</label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label htmlFor="sc-age" className="font-semibold text-brand-navy block mb-2">Age in years (optional, selects the group automatically)</label>
+              <input id="sc-age" type="number" min="0" max="120" inputMode="numeric" value={patientData.age}
+                onChange={(e) => { const g = ageGroupFromAge(e.target.value); setPatientData({ ...patientData, age: e.target.value, ageGroup: g || patientData.ageGroup }); }}
+                className="w-40 mb-3 rounded-xl border border-brand-border px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-brand-teal" />
+              <label className="font-semibold text-brand-navy block mb-2">Age group</label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {[
-                  { id: "child", label: "Infant / Child", sub: "Under 12 years old" },
-                  { id: "adult", label: "Adult", sub: "12 to 64 years old" },
-                  { id: "senior", label: "Senior", sub: "65+ years old" },
+                  { id: "child", label: "Children", sub: "0–12 years" },
+                  { id: "teen", label: "Teenagers", sub: "13–17 years" },
+                  { id: "adult", label: "Adults", sub: "18–59 years" },
+                  { id: "senior", label: "Seniors / Elderly", sub: "60+ years" },
                 ].map((age) => (
                   <button
                     key={age.id}

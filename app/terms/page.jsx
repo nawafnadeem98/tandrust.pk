@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ChevronRight, FileText } from "lucide-react";
 
 export const metadata = {
-  title: "Terms and Conditions of Use | Sehat Pakistan",
-  description: "Terms of service and user agreements for the Sehat Pakistan healthcare portal.",
+  title: "Terms and Conditions of Use | tandrust.pk",
+  description: "Terms of service and user agreements for the tandrust.pk healthcare portal.",
 };
 
 export default function TermsPage() {
@@ -20,7 +20,7 @@ export default function TermsPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">User Agreement</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">Terms & Conditions</h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Please review these terms before using the Sehat Pakistan platform. By accessing our services, you agree to these clinical and operational terms.
+          Please review these terms before using the tandrust.pk platform. By accessing our services, you agree to these clinical and operational terms.
         </p>
       </div>
 
@@ -28,14 +28,14 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-brand-navy">1. Educational & Informational Purpose Only</h2>
           <p>
-            Content on Sehat Pakistan is for general educational awareness and directory discovery. It is not an individualized medical diagnosis, clinical prescription, or formal doctor-patient relationship.
+            Content on tandrust.pk is for general educational awareness and directory discovery. It is not an individualized medical diagnosis, clinical prescription, or formal doctor-patient relationship.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-brand-navy">2. Emergency Exemption</h2>
           <p>
-            Sehat Pakistan must not be used for life-threatening emergencies. Users experiencing acute cardiac, respiratory, or trauma emergencies must immediately contact local ambulance dispatchers (1122 or 115).
+            tandrust.pk must not be used for life-threatening emergencies. Users experiencing acute cardiac, respiratory, or trauma emergencies must immediately contact local ambulance dispatchers (1122 or 115).
           </p>
         </section>
 

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ShieldCheck, Lock, ChevronRight } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy Policy & Patient Data Protection | Sehat Pakistan",
-  description: "How Sehat Pakistan secures and protects patient health information and medical records.",
+  title: "Privacy Policy & Patient Data Protection | tandrust.pk",
+  description: "How tandrust.pk secures and protects patient health information and medical records.",
 };
 
 export default function PrivacyPolicyPage() {
@@ -20,7 +20,7 @@ export default function PrivacyPolicyPage() {
         <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Data Protection & Confidentiality</span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">Privacy Policy</h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
-          Healthcare data is deeply personal. Sehat Pakistan treats all patient information, medical records, and consultations with the highest levels of security and confidentiality.
+          Healthcare data is deeply personal. tandrust.pk treats all patient information, medical records, and consultations with the highest levels of security and confidentiality.
         </p>
       </div>
 
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-brand-navy">4. Account Deletion & Right to be Forgotten</h2>
           <p>
-            You have the right to request the permanent deletion of your profile, family records, and appointment history at any time through your account settings or by contacting our data protection desk at privacy@sehatpakistan.pk.
+            You have the right to request the permanent deletion of your profile, family records, and appointment history at any time through your account settings or by contacting our data protection desk at privacy@tandrust.pk.
           </p>
         </section>
       </div>

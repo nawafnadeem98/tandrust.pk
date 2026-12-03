@@ -7,7 +7,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Medicines A–Z — DRAP Verified Drug Safety | Sehat Pakistan",
+  title: "Medicines A–Z — DRAP Verified Drug Safety | tandrust.pk",
   description:
     "Search verified medicine information, active generic ingredients, Pakistani brand names, side effects, and safe storage instructions.",
 };

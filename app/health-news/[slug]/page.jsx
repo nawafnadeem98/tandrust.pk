@@ -11,10 +11,10 @@ export async function generateMetadata({ params }) {
     where: { slug: params.slug },
   });
 
-  if (!article) return { title: "News Not Found — Sehat Pakistan" };
+  if (!article) return { title: "News Not Found — tandrust.pk" };
 
   return {
-    title: `${article.title} | Health News Sehat Pakistan`,
+    title: `${article.title} | Health News tandrust.pk`,
     description: article.summary.slice(0, 160),
   };
 }

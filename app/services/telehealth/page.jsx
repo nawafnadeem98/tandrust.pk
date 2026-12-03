@@ -6,7 +6,7 @@ const { prisma } = require("@/lib/prisma");
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Telehealth & Online Video Consultations | Sehat Pakistan",
+  title: "Telehealth & Online Video Consultations | tandrust.pk",
   description:
     "Consult verified Pakistani doctors from the comfort of your home via secure, private video appointments.",
 };
@@ -15,6 +15,7 @@ export default async function TelehealthDirectoryPage() {
   const telehealthProviders = await prisma.provider.findMany({
     where: {
       isVerified: true,
+      verificationStatus: "APPROVED",
       telehealthEnabled: true,
     },
     orderBy: { rating: "desc" },

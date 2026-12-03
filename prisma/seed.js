@@ -4,7 +4,7 @@ const bcrypt = require("bcryptjs");
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("🌱 Starting Sehat Pakistan database seeding...");
+  console.log("🌱 Starting tandrust.pk database seeding...");
 
   // Clean existing records if any
   await prisma.auditLog.deleteMany({});
@@ -37,7 +37,7 @@ async function main() {
   const adminUser = await prisma.user.create({
     data: {
       name: "Super Administrator",
-      email: "admin@sehatpakistan.pk",
+      email: "admin@tandrust.pk",
       passwordHash: adminPasswordHash,
       role: "SUPER_ADMIN",
       phone: "+92 51 9201234",
@@ -58,7 +58,7 @@ async function main() {
   const editorUser = await prisma.user.create({
     data: {
       name: "Dr. Fatima Noor",
-      email: "editor@sehatpakistan.pk",
+      email: "editor@tandrust.pk",
       passwordHash,
       role: "CONTENT_EDITOR",
       phone: "+92 42 3578901",
@@ -77,7 +77,7 @@ async function main() {
   const reviewerUser = await prisma.user.create({
     data: {
       name: "Prof. Dr. Tariq Mahmood",
-      email: "reviewer@sehatpakistan.pk",
+      email: "reviewer@tandrust.pk",
       passwordHash,
       role: "CLINICAL_REVIEWER",
       phone: "+92 51 8463000",
@@ -96,7 +96,7 @@ async function main() {
   const patientUser = await prisma.user.create({
     data: {
       name: "Muhammad Usman",
-      email: "patient@sehatpakistan.pk",
+      email: "patient@tandrust.pk",
       passwordHash,
       role: "PATIENT",
       phone: "+92 300 1234567",
@@ -302,7 +302,7 @@ async function main() {
       verificationStatus: "APPROVED",
       telehealthEnabled: true,
       phone: "+92 51 8463000",
-      email: "tariq.mahmood@sehatpakistan.pk",
+      email: "tariq.mahmood@tandrust.pk",
       clinicAddress: "Executive Clinics, Shifa International Hospital, Sector H-8/4",
       area: "Sector H-8",
       city: "Islamabad",
@@ -338,7 +338,7 @@ async function main() {
       verificationStatus: "APPROVED",
       telehealthEnabled: true,
       phone: "+92 21 111 911 911",
-      email: "ayesha.malik@sehatpakistan.pk",
+      email: "ayesha.malik@tandrust.pk",
       clinicAddress: "Consulting Clinic 2, Aga Khan University Hospital, Stadium Road",
       area: "Gulshan-e-Iqbal",
       city: "Karachi",
@@ -373,7 +373,7 @@ async function main() {
       verificationStatus: "APPROVED",
       telehealthEnabled: true,
       phone: "+92 42 3578900",
-      email: "bilal.ahmad@sehatpakistan.pk",
+      email: "bilal.ahmad@tandrust.pk",
       clinicAddress: "Children Wellness Wing, Mayo Hospital, Near Anarkali",
       area: "Anarkali",
       city: "Lahore",
@@ -408,7 +408,7 @@ async function main() {
       verificationStatus: "APPROVED",
       telehealthEnabled: true,
       phone: "+92 91 9211430",
-      email: "sanaullah.khan@sehatpakistan.pk",
+      email: "sanaullah.khan@tandrust.pk",
       clinicAddress: "Physicians Block, Lady Reading Hospital",
       area: "City Center",
       city: "Peshawar",
@@ -437,7 +437,7 @@ async function main() {
       status: "CONFIRMED",
       patientName: "Muhammad Usman",
       patientPhone: "+92 300 1234567",
-      patientEmail: "patient@sehatpakistan.pk",
+      patientEmail: "patient@tandrust.pk",
       notes: "Routine follow-up regarding lipid profile and blood pressure.",
       fee: 3500,
       isPaid: true,
@@ -813,12 +813,12 @@ Antenatal care (ANC) is the vital clinical supervision given to pregnant women t
       userId: adminUser.id,
       action: "SYSTEM_BOOTSTRAP",
       resource: "DATABASE_INITIALIZATION",
-      details: "Sehat Pakistan core database seeded successfully with authentic clinical information, verified providers, and demonstration records.",
+      details: "tandrust.pk core database seeded successfully with authentic clinical information, verified providers, and demonstration records.",
       ipAddress: "127.0.0.1",
     },
   });
 
-  console.log("✅ Sehat Pakistan database successfully seeded!");
+  console.log("✅ tandrust.pk database successfully seeded!");
 }
 
 main()

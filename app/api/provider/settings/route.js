@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 const { prisma } = require("@/lib/prisma");
 const { requireAuth } = require("@/lib/auth");
 const { logAudit } = require("@/lib/audit");
+const { sanitizeProvider } = require("@/lib/doctorPrivacy");
 
 export async function PUT(request) {
   try {
@@ -25,6 +26,10 @@ export async function PUT(request) {
     if (!provider) {
       return NextResponse.json({ error: "Provider profile not found" }, { status: 404 });
     }
+    if (!["ADMIN", "SUPER_ADMIN"].includes(user.role) &&
+      (!provider.isVerified || provider.verificationStatus !== "APPROVED")) {
+      return NextResponse.json({ error: "Practice settings are available after doctor verification." }, { status: 403 });
+    }
 
     const updatedProvider = await prisma.provider.update({
       where: { id: provider.id },
@@ -46,7 +51,7 @@ export async function PUT(request) {
     return NextResponse.json({
       success: true,
       message: "Practice settings updated successfully",
-      provider: updatedProvider,
+      provider: sanitizeProvider(updatedProvider),
     });
   } catch (error) {
     console.error("Provider settings update error:", error);

@@ -198,7 +198,7 @@ export default function PatientDashboard() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-teal bg-brand-mint px-2.5 py-0.5 rounded-full">
-              My Sehat Pakistan
+              My tandrust.pk
             </span>
             <span className="text-xs text-brand-muted">• Registered Patient</span>
           </div>
@@ -518,7 +518,7 @@ export default function PatientDashboard() {
                 Saved Articles & Doctors
               </h2>
               <p className="text-xs text-brand-muted">
-                Quickly review health guides and doctors you have bookmarked across Sehat Pakistan.
+                Quickly review health guides and doctors you have bookmarked across tandrust.pk.
               </p>
               <div className="py-6 text-center text-xs text-brand-muted">
                 <Bookmark className="w-8 h-8 text-slate-300 mx-auto mb-2" />
@@ -615,7 +615,7 @@ export default function PatientDashboard() {
                       value={profileForm.city}
                       onChange={(e) => setProfileForm({ ...profileForm, city: e.target.value })}
                       className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
-                      placeholder="Lahore / Karachi / Islamabad"
+                      placeholder="Lahore / Faisalabad / Multan"
                     />
                   </div>
 
@@ -626,7 +626,7 @@ export default function PatientDashboard() {
                       value={profileForm.province}
                       onChange={(e) => setProfileForm({ ...profileForm, province: e.target.value })}
                       className="w-full p-2.5 bg-brand-bg rounded-xl border border-brand-border text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal"
-                      placeholder="Punjab / Sindh / KP / Balochistan"
+                      placeholder="Punjab"
                     />
                   </div>
                 </div>

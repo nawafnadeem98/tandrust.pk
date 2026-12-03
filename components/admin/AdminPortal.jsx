@@ -31,6 +31,7 @@ export default function AdminPortal() {
   const [usersList, setUsersList] = useState([]);
   const [providersList, setProvidersList] = useState([]);
   const [articlesList, setArticlesList] = useState([]);
+  const [verificationForms, setVerificationForms] = useState({});
   const [loading, setLoading] = useState(true);
 
   // New Article Modal
@@ -49,6 +50,7 @@ export default function AdminPortal() {
   });
 
   const isAuthorized = user && ["ADMIN", "SUPER_ADMIN", "CONTENT_EDITOR", "CLINICAL_REVIEWER"].includes(user.role);
+  const canVerifyDoctors = user && ["ADMIN", "SUPER_ADMIN"].includes(user.role);
 
   useEffect(() => {
     if (!authLoading) {
@@ -98,6 +100,25 @@ export default function AdminPortal() {
   };
 
   const handleProviderVerification = async (providerId, status) => {
+    const form = verificationForms[providerId] || {};
+    if (status === "APPROVED" && !window.confirm("Confirm that identity, professional qualifications, and current PMDC registration and license have all been checked against the official records?")) return;
+    if (status === "SUSPENDED" && !form.notes?.trim()) {
+      alert("Enter a suspension reason in the review notes field.");
+      return;
+    }
+    if (status === "SUSPENDED" && !window.confirm("Suspend this doctor's verified account and disable appointments?")) return;
+    if (status === "REJECTED" && !form.rejectionReason?.trim()) {
+      alert("Enter a rejection reason in the review notes field before rejecting this application.");
+      return;
+    }
+    if (status === "NEEDS_INFO" && !form.notes?.trim()) {
+      alert("Specify the additional documents or information requested in the review notes field.");
+      return;
+    }
+    if (status === "NEEDS_INFO" && !form.requestedDocuments?.trim()) {
+      alert("List the additional documents requested from the doctor.");
+      return;
+    }
     try {
       const res = await fetch("/api/admin/providers", {
         method: "PATCH",
@@ -105,16 +126,37 @@ export default function AdminPortal() {
         body: JSON.stringify({
           providerId,
           verificationStatus: status,
-          verificationNotes: `Processed by ${user.name}`,
+          verificationNotes: form.notes || "",
+          requestedDocuments: form.requestedDocuments || "",
+          rejectionReason: form.rejectionReason || form.notes || "",
+          pmdcRegisteredName: form.pmdcRegisteredName || "",
+          pmdcRegisteredNumber: form.pmdcRegisteredNumber || "",
+          pmdcQualification: form.pmdcQualification || "",
+          pmdcLicenseStatus: form.pmdcLicenseStatus || "",
+          pmdcLicenseValidUntil: form.pmdcLicenseValidUntil || "",
+          pmdcVerificationResult: form.pmdcVerificationResult || "",
+          identityConfirmed: Boolean(form.identityConfirmed),
+          qualificationsConfirmed: Boolean(form.qualificationsConfirmed),
+          registrationConfirmed: Boolean(form.registrationConfirmed),
         }),
       });
 
       if (res.ok) {
         loadData();
+      } else {
+        const result = await res.json();
+        alert(result.error || "Failed to update doctor verification.");
       }
     } catch (e) {
-      alert("Error updating provider status");
+      alert(e.message || "Error updating provider status");
     }
+  };
+
+  const updateVerificationForm = (providerId, key, value) => {
+    setVerificationForms((current) => ({
+      ...current,
+      [providerId]: { ...current[providerId], [key]: value },
+    }));
   };
 
   const handleCreateArticle = async (e) => {
@@ -177,7 +219,7 @@ export default function AdminPortal() {
             Admin Console & Clinical CMS
           </span>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
-            Sehat Pakistan Operational Panel
+            tandrust.pk Operational Panel
           </h1>
           <p className="text-xs text-slate-300 mt-1">
             Operator: <strong>{user.name}</strong> ({user.role})
@@ -201,7 +243,7 @@ export default function AdminPortal() {
           {[
             { id: "dashboard", label: "Dashboard Metrics", icon: LayoutDashboard },
             { id: "articles", label: `Clinical Articles (${articlesList.length})`, icon: FileText },
-            { id: "providers", label: `Doctor Approvals (${providersList.length})`, icon: Stethoscope },
+            ...(canVerifyDoctors ? [{ id: "providers", label: `Doctor Approvals (${providersList.length})`, icon: Stethoscope }] : []),
             { id: "users", label: `Registered Users (${usersList.length})`, icon: Users },
             { id: "audit", label: "Security & Audit Logs", icon: ShieldAlert },
           ].map((tab) => {
@@ -338,20 +380,25 @@ export default function AdminPortal() {
           )}
 
           {/* TAB 3: PROVIDERS APPROVAL */}
-          {activeTab === "providers" && (
+          {activeTab === "providers" && canVerifyDoctors && (
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-6">
               <div className="border-b border-brand-border pb-4">
                 <h2 className="text-lg font-bold text-brand-navy">Doctor & Practitioner Verification</h2>
-                <p className="text-xs text-brand-muted">Verify PMDC registration credentials and grant verified status</p>
+                <p className="text-xs text-brand-muted">Manually compare each application with the official PMDC register. This system does not query a PMDC API.</p>
+                <a href="https://www.pmdc.pk/" target="_blank" rel="noreferrer" className="inline-block mt-2 text-xs font-semibold text-brand-teal underline">
+                  Open official PMDC portal
+                </a>
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-5">
+                {providersList.length === 0 && <p className="text-sm text-brand-muted">No doctor applications found.</p>}
                 {providersList.map((dr) => (
                   <div
                     key={dr.id}
-                    className="p-5 rounded-2xl bg-brand-bg border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="p-5 rounded-2xl bg-brand-bg border border-brand-border space-y-4"
                   >
-                    <div className="space-y-1">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                      <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span
                           className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
@@ -362,31 +409,93 @@ export default function AdminPortal() {
                         >
                           {dr.verificationStatus}
                         </span>
-                        <span className="text-xs font-mono text-slate-500">PMC: {dr.pmcNumber || "N/A"}</span>
+                        <span className="text-xs font-mono text-slate-500">PMDC: {dr.pmcNumber || "N/A"}</span>
                       </div>
                       <p className="font-bold text-brand-navy text-sm">
-                        {dr.title} {dr.fullName} ({dr.specialty})
+                        {dr.title} {dr.fullName} ({dr.specialty}){dr.doctorType ? ` · ${dr.doctorType.replaceAll("_", " ")}` : ""}
                       </p>
-                      <p className="text-xs text-brand-muted">{dr.clinicAddress}, {dr.city}</p>
+                      <p className="text-xs text-brand-muted">{dr.user?.email || dr.email} · Applied {dr.createdAt ? new Date(dr.createdAt).toLocaleString() : "date unavailable"}</p>
+                      </div>
+                      <div className="text-xs text-brand-muted sm:text-right">
+                        <p>{dr.city}, {dr.province}</p>
+                        <p>{dr.experienceYears} years' experience</p>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {dr.verificationStatus !== "APPROVED" && (
-                        <button
-                          onClick={() => handleProviderVerification(dr.id, "APPROVED")}
-                          className="px-3.5 py-1.5 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700"
-                        >
-                          Approve & Verify
-                        </button>
-                      )}
-                      {dr.verificationStatus !== "REJECTED" && (
-                        <button
-                          onClick={() => handleProviderVerification(dr.id, "REJECTED")}
-                          className="px-3.5 py-1.5 bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-bold hover:bg-red-100"
-                        >
-                          Reject
-                        </button>
-                      )}
+                    <div className="grid sm:grid-cols-2 gap-3 text-xs border-t border-brand-border pt-4">
+                      <div><span className="text-brand-muted">CNIC · Father's name</span><p className="font-semibold text-brand-navy mt-1">{dr.cnic || "—"} · {dr.fatherName || "—"}</p></div>
+                      <div><span className="text-brand-muted">Date of birth · Gender</span><p className="font-semibold text-brand-navy mt-1">{dr.dateOfBirth ? new Date(dr.dateOfBirth).toLocaleDateString() : "—"} · {dr.gender || "—"}</p></div>
+                      <div><span className="text-brand-muted">Claimed qualification</span><p className="font-semibold text-brand-navy mt-1">{dr.qualifications}{dr.postgraduateQualification ? ` · ${dr.postgraduateQualification}` : ""}</p></div>
+                      <div><span className="text-brand-muted">College · Graduation year</span><p className="font-semibold text-brand-navy mt-1">{dr.medicalCollege || "—"} · {dr.graduationYear || "—"}</p></div>
+                      <div><span className="text-brand-muted">Residential address</span><p className="font-semibold text-brand-navy mt-1">{dr.residentialAddress || "—"}</p></div>
+                      <div><span className="text-brand-muted">Hospital / clinic</span><p className="font-semibold text-brand-navy mt-1">{dr.clinicAddress || "—"}</p></div>
+                    </div>
+
+                    <div className="border-t border-brand-border pt-4 space-y-3">
+                      <h3 className="text-sm font-bold text-brand-navy">Private application documents</h3>
+                      <div className="flex flex-wrap gap-2">
+                        {(dr.verificationDocuments || []).map((document) => (
+                          <span key={document.id} className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-brand-border text-[10px]">
+                            <span className="font-semibold">{document.type.startsWith("ADDITIONAL_") ? "Additional requested document" : document.type.replaceAll("_", " ")}</span>
+                            <a className="text-brand-teal underline" href={`/api/admin/provider-documents/${document.id}`} target="_blank" rel="noreferrer">Preview</a>
+                            <a className="text-brand-teal underline" href={`/api/admin/provider-documents/${document.id}?download=1`}>Download</a>
+                          </span>
+                        ))}
+                        {!dr.verificationDocuments?.length && <span className="text-xs text-red-700">No documents uploaded</span>}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-brand-border pt-4 space-y-3">
+                      <h3 className="text-sm font-bold text-brand-navy">PMDC manual register comparison</h3>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        <label className="text-xs font-semibold text-brand-navy">Registered name
+                          <input value={verificationForms[dr.id]?.pmdcRegisteredName ?? dr.pmdcRegisteredName ?? ""} onChange={(e) => updateVerificationForm(dr.id, "pmdcRegisteredName", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy">Registration number shown in PMDC register
+                          <input value={verificationForms[dr.id]?.pmdcRegisteredNumber ?? dr.pmdcRegisteredNumber ?? ""} onChange={(e) => updateVerificationForm(dr.id, "pmdcRegisteredNumber", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy">Registered qualification
+                          <input value={verificationForms[dr.id]?.pmdcQualification ?? dr.pmdcQualification ?? ""} onChange={(e) => updateVerificationForm(dr.id, "pmdcQualification", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy">License status
+                          <select value={verificationForms[dr.id]?.pmdcLicenseStatus ?? dr.pmdcLicenseStatus ?? ""} onChange={(e) => updateVerificationForm(dr.id, "pmdcLicenseStatus", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border">
+                            <option value="">Not checked</option><option value="ACTIVE">Active</option><option value="VALID">Valid</option><option value="EXPIRED">Expired</option><option value="SUSPENDED">Suspended</option><option value="UNKNOWN">Unknown</option>
+                          </select>
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy">License valid until
+                          <input type="date" value={verificationForms[dr.id]?.pmdcLicenseValidUntil ?? (dr.pmdcLicenseValidUntil ? new Date(dr.pmdcLicenseValidUntil).toISOString().slice(0, 10) : "")} onChange={(e) => updateVerificationForm(dr.id, "pmdcLicenseValidUntil", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy">PMDC comparison result
+                          <select value={verificationForms[dr.id]?.pmdcVerificationResult ?? dr.pmdcVerificationResult ?? ""} onChange={(e) => updateVerificationForm(dr.id, "pmdcVerificationResult", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border">
+                            <option value="">Not checked</option><option value="MATCHED">Matched against official register</option><option value="DISCREPANCY">Discrepancy found</option><option value="UNAVAILABLE">Register unavailable</option>
+                          </select>
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy sm:col-span-2">Internal notes / feedback / rejection reason
+                          <textarea rows={2} value={verificationForms[dr.id]?.notes ?? dr.verificationNotes ?? ""} onChange={(e) => updateVerificationForm(dr.id, "notes", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                        <label className="text-xs font-semibold text-brand-navy sm:col-span-2">Additional documents requested (one per line or comma-separated)
+                          <textarea rows={2} value={verificationForms[dr.id]?.requestedDocuments ?? dr.requestedDocuments ?? ""} onChange={(e) => updateVerificationForm(dr.id, "requestedDocuments", e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg border border-brand-border" />
+                        </label>
+                      </div>
+                      <div className="grid sm:grid-cols-3 gap-2 text-xs">
+                        {[
+                          ["identityConfirmed", "Identity and CNIC checked"],
+                          ["qualificationsConfirmed", "Qualifications checked"],
+                          ["registrationConfirmed", "PMDC registration and valid license checked"],
+                        ].map(([key, label]) => (
+                          <label key={key} className="flex gap-2 items-start text-brand-navy">
+                            <input type="checkbox" checked={Boolean(verificationForms[dr.id]?.[key] ?? dr[key])} onChange={(e) => updateVerificationForm(dr.id, key, e.target.checked)} />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {dr.verificationStatus !== "UNDER_REVIEW" && <button onClick={() => handleProviderVerification(dr.id, "UNDER_REVIEW")} className="px-3 py-2 bg-slate-100 text-brand-navy rounded-lg text-xs font-bold">Mark under review</button>}
+                        {dr.verificationStatus !== "APPROVED" && <button onClick={() => handleProviderVerification(dr.id, "APPROVED")} className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Approve doctor</button>}
+                        {dr.verificationStatus !== "REJECTED" && <button onClick={() => handleProviderVerification(dr.id, "REJECTED")} className="px-3 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-xs font-bold">Reject</button>}
+                        <button onClick={() => handleProviderVerification(dr.id, "NEEDS_INFO")} className="px-3 py-2 bg-amber-100 text-amber-900 rounded-lg text-xs font-bold">Request additional documents</button>
+                        {dr.verificationStatus === "APPROVED" && <button onClick={() => handleProviderVerification(dr.id, "SUSPENDED")} className="px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold">Suspend doctor</button>}
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -4,7 +4,7 @@ import { PhoneCall, ChevronRight, MapPin, Clock } from "lucide-react";
 const { EMERGENCY_SERVICES } = require("@/lib/constants");
 
 export const metadata = {
-  title: "All Verified Emergency Contacts & Helplines | Sehat Pakistan",
+  title: "All Verified Emergency Contacts & Helplines | tandrust.pk",
   description: "Verified contact phone numbers for ambulance, fire, disaster response, and mental health in Pakistan.",
 };
 
