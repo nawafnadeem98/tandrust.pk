@@ -121,7 +121,7 @@ export default function SymptomCheckerPage() {
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy">
-          tandrust.pk Symptom Checker
+          Tandrust.Pak Symptom Checker
         </h1>
         <p className="text-sm sm:text-base text-brand-muted leading-relaxed">
           Answer a few clinical questions to determine whether you need emergency rescue dispatch, an urgent clinic visit, or safe home self-care.
