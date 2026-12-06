@@ -71,7 +71,7 @@ export default function Footer() {
             transition={{ duration: 0.5 }}
             className="lg:col-span-2 space-y-4"
           >
-            <div className="bg-white/95 rounded-xl p-2 inline-block shadow-sm">
+            <div className=" p-2 inline-block shadow-sm">
               <Logo size="normal" isDark={true} />
             </div>
             <p className="text-xs text-slate-300 leading-relaxed pr-4">
