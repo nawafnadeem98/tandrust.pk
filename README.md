@@ -85,8 +85,13 @@ JWT_SECRET="tandrust-pk-secure-secret-key-change-in-production-2026"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 NODE_ENV="development"
 TELEHEALTH_ENABLED="false"
+DAILY_API_KEY=""
 ```
 Set `CNIC_ENCRYPTION_KEY` to a separate, randomly generated secret and keep it stable across deployments and backups. It encrypts CNIC values and uploaded doctor documents at rest; do not rotate it without re-encrypting stored data.
+
+Set `DAILY_API_KEY` to a server-only Daily.co API key to enable real telehealth rooms. Never expose this key as a `NEXT_PUBLIC_` variable or place it in browser code.
+
+For existing deployments, apply the appointment schema changes with `npm run prisma:push` and `npm run prisma:generate`. Appointment requests require `PAYMENT_METHODS_JSON` to contain the clinic's real, verified receiving accounts. Configure it as a JSON array with `id`, `label`, `accountName`, `accountNumber`, and `instructions` fields; use account details supplied by the clinic, not sample credentials. Set `APPOINTMENT_PAYMENT_WINDOW_MINUTES` to the desired hold duration (5–1440 minutes; default 30). Payment screenshots are encrypted with `CNIC_ENCRYPTION_KEY`; an authorized provider or administrator must manually verify submitted payments, which then confirms the appointment. This workflow does not claim or perform automatic bank/payment-provider verification.
 
 ### 3. Database Migration & Seeding
 ```bash

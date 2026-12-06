@@ -1,13 +1,17 @@
 import React from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import TelehealthRoomClient from "@/components/telehealth/TelehealthRoomClient";
+import DailyTelehealthRoom from "@/components/telehealth/DailyTelehealthRoom";
 const { prisma } = require("@/lib/prisma");
+const { getSessionUser } = require("@/lib/auth");
 
 export const revalidate = 0; // Dynamic
 
 export default async function TelehealthRoomPage({ params }) {
+  const user = await getSessionUser();
+  if (!user) redirect(`/login?redirect=/telehealth/${params.id}`);
+
   const appointment = await prisma.appointment.findUnique({
     where: { id: params.id },
     include: {
@@ -17,6 +21,14 @@ export default async function TelehealthRoomPage({ params }) {
   });
 
   if (!appointment) notFound();
+
+  const isPatient = appointment.patientId === user.id;
+  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isAssignedProvider = user.role === "PROVIDER" && appointment.provider.userId === user.id;
+  if (!isPatient && !isAssignedProvider && !isAdmin) redirect("/my-account");
+  if (!appointment.isTelehealth || appointment.status !== "CONFIRMED") {
+    redirect(`/appointments/confirmation/${appointment.id}`);
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
@@ -28,8 +40,7 @@ export default async function TelehealthRoomPage({ params }) {
         <span className="text-brand-navy font-semibold truncate">Consultation Room</span>
       </nav>
 
-      {/* Interactive Telehealth Client */}
-      <TelehealthRoomClient appointment={appointment} />
+      <DailyTelehealthRoom appointment={appointment} />
     </div>
   );
 }

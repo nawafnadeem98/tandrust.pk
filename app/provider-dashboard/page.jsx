@@ -285,7 +285,7 @@ export default function ProviderDashboardPage() {
                   <p className="text-xs text-brand-muted">Real-time schedule of verified patients</p>
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto text-xs">
-                  {["ALL", "CONFIRMED", "COMPLETED", "CANCELLED"].map((st) => (
+                  {["ALL", "PENDING_PAYMENT", "PAYMENT_UNDER_REVIEW", "PAYMENT_VERIFIED", "SCHEDULED", "CONFIRMED", "COMPLETED", "REJECTED", "CANCELLED", "RESCHEDULED"].map((st) => (
                     <button
                       key={st}
                       onClick={() => setStatusFilter(st)}
@@ -341,6 +341,22 @@ export default function ProviderDashboardPage() {
                               &quot;{app.notes}&quot;
                             </p>
                           )}
+                          {app.paymentMethod && (
+                            <p className="text-xs text-brand-muted mt-2">
+                              Payment: {app.paymentMethod} · Transaction: {app.paymentTransactionId || "Not provided"}
+                              {app.paymentSubmittedAt && ` · Submitted ${new Date(app.paymentSubmittedAt).toLocaleString()}`}
+                            </p>
+                          )}
+                          {app.paymentProofName && (
+                            <a href={`/api/appointments/${app.id}/payment-proof`} target="_blank" rel="noreferrer" className="inline-block mt-2">
+                              <img
+                                src={`/api/appointments/${app.id}/payment-proof`}
+                                alt={`Payment screenshot for ${app.patientName}`}
+                                className="max-h-40 max-w-56 rounded-lg border border-brand-border object-contain bg-white"
+                              />
+                              <span className="block text-[10px] text-brand-teal underline">Open full payment screenshot</span>
+                            </a>
+                          )}
                           {app.cancellationReason && (
                             <p className="text-xs text-red-700 bg-red-50 p-2 rounded-lg border border-red-200 mt-1">
                               Cancellation note: {app.cancellationReason}
@@ -359,23 +375,30 @@ export default function ProviderDashboardPage() {
                             </Link>
                           )}
 
-                          {app.status !== "COMPLETED" && app.status !== "CANCELLED" && (
+                          {app.status === "PAYMENT_UNDER_REVIEW" && (
                             <>
-                              <button
-                                onClick={() => handleUpdateStatus(app.id, "COMPLETE")}
-                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 shadow-xs transition-colors"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Mark Completed</span>
-                              </button>
-
-                              <button
-                                onClick={() => handleUpdateStatus(app.id, "CANCEL")}
-                                className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-xl text-xs font-semibold transition-colors"
-                              >
-                                Cancel
-                              </button>
+                              <button onClick={() => handleUpdateStatus(app.id, "VERIFY_PAYMENT")} className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold">Verify & Confirm</button>
+                              <button onClick={() => handleUpdateStatus(app.id, "REJECT")} className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-xl text-xs font-semibold">Reject</button>
                             </>
+                          )}
+                          {app.status === "PAYMENT_VERIFIED" && (
+                            <>
+                              <button onClick={() => handleUpdateStatus(app.id, "CONFIRM")} className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Approve & Confirm
+                              </button>
+                              <button onClick={() => handleUpdateStatus(app.id, "REJECT")} className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-xl text-xs font-semibold">Reject</button>
+                            </>
+                          )}
+                          {app.status === "PENDING_PAYMENT" && (
+                            <button onClick={() => handleUpdateStatus(app.id, "REJECT")} className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-xl text-xs font-semibold">Reject Request</button>
+                          )}
+                          {["CONFIRMED", "RESCHEDULED", "SCHEDULED"].includes(app.status) && (
+                            <button onClick={() => handleUpdateStatus(app.id, "COMPLETE")} className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5" /><span>Mark Completed</span>
+                            </button>
+                          )}
+                          {["PENDING_PAYMENT", "PAYMENT_UNDER_REVIEW", "PAYMENT_VERIFIED", "CONFIRMED"].includes(app.status) && (
+                            <button onClick={() => handleUpdateStatus(app.id, "CANCEL")} className="px-3 py-1.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 rounded-xl text-xs font-semibold">Cancel</button>
                           )}
                         </div>
                       </div>

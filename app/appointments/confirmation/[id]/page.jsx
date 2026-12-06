@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import {
   CheckCircle2,
   Calendar,
@@ -15,7 +16,11 @@ import {
   User,
 } from "lucide-react";
 import ConfirmationActions from "@/components/appointments/ConfirmationActions";
+import AppointmentProgress from "@/components/appointments/AppointmentProgress";
+import PaymentSubmission from "@/components/appointments/PaymentSubmission";
 const { prisma } = require("@/lib/prisma");
+const { getSessionUser } = require("@/lib/auth");
+const { getPaymentMethods } = require("@/lib/appointmentPayments");
 
 export const revalidate = 0; // Dynamic
 
@@ -26,18 +31,54 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function AppointmentConfirmationPage({ params }) {
+  const user = await getSessionUser();
+  if (!user) redirect(`/login?redirect=/appointments/confirmation/${params.id}`);
+
   const appointment = await prisma.appointment.findUnique({
     where: { id: params.id },
-    include: {
-      provider: true,
-      facility: true,
-      patient: {
-        select: { id: true, name: true, email: true },
+    select: {
+      id: true,
+      patientId: true,
+      patientName: true,
+      patientPhone: true,
+      patientEmail: true,
+      notes: true,
+      date: true,
+      timeSlot: true,
+      status: true,
+      fee: true,
+      isPaid: true,
+      isTelehealth: true,
+      telehealthLink: true,
+      cancellationReason: true,
+      paymentMethod: true,
+      paymentTransactionId: true,
+      paymentSubmittedAt: true,
+      paymentVerifiedAt: true,
+      paymentExpiresAt: true,
+      provider: {
+        select: {
+          id: true,
+          title: true,
+          fullName: true,
+          specialty: true,
+          qualifications: true,
+          pmcNumber: true,
+          city: true,
+          clinicAddress: true,
+        },
       },
+      facility: { select: { id: true, name: true } },
     },
   });
 
   if (!appointment) notFound();
+  const isAdmin = ["ADMIN", "SUPER_ADMIN"].includes(user.role);
+  const isProvider = user.role === "PROVIDER" && user.provider?.id === appointment.providerId && user.provider.isVerified && user.provider.verificationStatus === "APPROVED";
+  if (appointment.patientId !== user.id && !isAdmin && !isProvider) redirect("/my-account");
+  const paymentMethods = getPaymentMethods();
+  const statusLabel = appointment.status.replaceAll("_", " ");
+  const StatusIcon = appointment.status === "CONFIRMED" ? CheckCircle2 : Clock;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -54,15 +95,15 @@ export default async function AppointmentConfirmationPage({ params }) {
       <div className="bg-white rounded-3xl p-6 sm:p-10 border border-brand-border shadow-md space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-brand-border">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-              <CheckCircle2 className="w-7 h-7" />
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${appointment.status === "CONFIRMED" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}`}>
+              <StatusIcon className="w-7 h-7" />
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                Booking Status: {appointment.status}
+                Booking Status: {statusLabel}
               </span>
               <h1 className="text-2xl font-extrabold text-brand-navy mt-1">
-                Appointment Confirmed
+                {appointment.status === "CONFIRMED" ? "Appointment Confirmed" : "Appointment Request"}
               </h1>
               <p className="text-xs text-brand-muted">
                 Reference ID: <strong className="font-mono text-brand-navy">{appointment.id}</strong>
@@ -75,9 +116,44 @@ export default async function AppointmentConfirmationPage({ params }) {
             <p className="text-xl font-extrabold text-brand-navy">
               PKR {appointment.fee.toLocaleString()}
             </p>
-            <span className="text-[10px] text-brand-teal font-medium">Pay at Clinic Counter</span>
+            <span className="text-[10px] text-brand-teal font-medium">Payment status: {appointment.isPaid ? "Verified" : "Not verified"}</span>
           </div>
         </div>
+
+        <AppointmentProgress status={appointment.status} />
+
+        {appointment.status === "PENDING_PAYMENT" && appointment.patientId === user.id && (
+          <section className="p-5 bg-brand-bg rounded-2xl border border-brand-border space-y-4">
+            <div>
+              <h2 className="text-base font-bold text-brand-navy">Payment Instructions</h2>
+              <p className="text-xs text-brand-muted mt-1">
+                Submit PKR {appointment.fee.toLocaleString()} within the payment window ending {appointment.paymentExpiresAt?.toLocaleString() || "soon"}. Your appointment remains unconfirmed until payment is reviewed and approved.
+              </p>
+            </div>
+            <ol className="list-decimal pl-5 text-xs text-brand-text space-y-1">
+              <li>Select one of the configured payment methods and transfer the consultation fee.</li>
+              <li>Enter the transaction reference exactly as shown by your payment service.</li>
+              <li>Upload the JPG or PNG payment screenshot and submit it for manual verification.</li>
+              <li>Wait for payment verification and provider approval before attending.</li>
+            </ol>
+            <PaymentSubmission appointment={appointment} methods={paymentMethods} />
+          </section>
+        )}
+
+        {appointment.status === "PAYMENT_UNDER_REVIEW" && (
+          <div className="p-5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-950">
+            <h2 className="font-bold text-sm">Payment Under Review</h2>
+            <p className="mt-1">Your payment details were submitted. A provider or administrator must verify them; this appointment is not yet confirmed.</p>
+            <p className="mt-2">Method: {appointment.paymentMethod || "—"} · Reference: {appointment.paymentTransactionId || "—"}</p>
+          </div>
+        )}
+
+        {appointment.status === "PAYMENT_VERIFIED" && (
+          <div className="p-5 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-950">
+            <h2 className="font-bold text-sm">Payment Verified</h2>
+            <p className="mt-1">Your payment is verified. The appointment is awaiting provider approval and is not confirmed yet.</p>
+          </div>
+        )}
 
         {/* Doctor & Location Details */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
@@ -117,7 +193,7 @@ export default async function AppointmentConfirmationPage({ params }) {
         </div>
 
         {/* Telehealth Call Link if applicable */}
-        {appointment.isTelehealth && (
+        {appointment.isTelehealth && appointment.status === "CONFIRMED" && (
           <div className="p-5 bg-brand-pale-blue rounded-2xl border border-brand-blue/30 space-y-2 text-xs">
             <div className="flex items-center gap-2 text-brand-blue font-bold text-sm">
               <Video className="w-4 h-4" />

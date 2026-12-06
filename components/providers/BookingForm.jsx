@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, Clock, User, Phone, Mail, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { FALLBACK_APPOINTMENT_SLOTS, getProviderSlotsForDate } from "@/lib/appointmentSlots";
 
 export default function BookingForm({ provider }) {
   const router = useRouter();
@@ -30,20 +31,59 @@ export default function BookingForm({ provider }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [unavailableSlots, setUnavailableSlots] = useState([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(true);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [paymentOptionsReady, setPaymentOptionsReady] = useState(false);
+  const [hasPaymentMethods, setHasPaymentMethods] = useState(false);
+  const [paymentPreview, setPaymentPreview] = useState([]);
 
-  const availableSlots = [
-    "09:30 AM",
-    "10:00 AM",
-    "10:30 AM",
-    "11:00 AM",
-    "11:30 AM",
-    "12:00 PM",
-    "02:00 PM",
-    "02:30 PM",
-    "03:00 PM",
-    "03:30 PM",
-    "04:00 PM",
-  ];
+  const availableSlots = provider.availabilities?.length
+    ? getProviderSlotsForDate(provider.availabilities, date)
+    : FALLBACK_APPOINTMENT_SLOTS;
+  const openSlots = availabilityError ? [] : availableSlots.filter((slot) => !unavailableSlots.includes(slot));
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/appointments/payment-options")
+      .then((response) => response.json())
+      .then((data) => {
+        if (active) {
+          setHasPaymentMethods(!data.previewOnly && (data.methods || []).length > 0);
+          setPaymentPreview(data.previewOnly ? data.methods || [] : []);
+        }
+      })
+      .catch(() => {
+        if (active) setHasPaymentMethods(false);
+      })
+      .finally(() => {
+        if (active) setPaymentOptionsReady(true);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAvailabilityLoading(true);
+    setAvailabilityError("");
+    fetch(`/api/appointments/availability?providerId=${provider.id}&date=${date}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error("Availability could not be loaded.");
+        return response.json();
+      })
+      .then((data) => setUnavailableSlots(data.unavailableSlots || []))
+      .catch((fetchError) => {
+        if (fetchError.name !== "AbortError") setAvailabilityError("Time slots could not be checked. Refresh or try another date.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setAvailabilityLoading(false);
+      });
+    return () => controller.abort();
+  }, [provider.id, date]);
+
+  useEffect(() => {
+    if (!openSlots.includes(selectedSlot)) setSelectedSlot(openSlots[0] || "");
+  }, [date, unavailableSlots]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -95,13 +135,13 @@ export default function BookingForm({ provider }) {
   if (success) {
     return (
       <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-8 text-center space-y-4">
-        <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto animate-bounce" />
-        <h3 className="text-xl font-bold text-emerald-950">Appointment Confirmed!</h3>
+        <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+        <h3 className="text-xl font-bold text-emerald-950">Appointment Request Received</h3>
         <p className="text-xs text-emerald-800 leading-relaxed">
-          Your booking with {provider.title} {provider.fullName} on <strong>{date}</strong> at{" "}
-          <strong>{selectedSlot}</strong> has been saved to the database.
+          Your request with {provider.title} {provider.fullName} on <strong>{date}</strong> at{" "}
+          <strong>{selectedSlot}</strong> is held while you submit payment for verification.
         </p>
-        <p className="text-[11px] text-emerald-700">Redirecting to confirmation receipt...</p>
+        <p className="text-[11px] text-emerald-700">Redirecting to payment instructions...</p>
       </div>
     );
   }
@@ -114,7 +154,7 @@ export default function BookingForm({ provider }) {
           <span>Book an Appointment</span>
         </h3>
         <p className="text-xs text-brand-muted mt-1">
-          Instant slot confirmation with strict double-booking protection.
+          Your selected slot is held temporarily while payment is submitted for review.
         </p>
       </div>
 
@@ -173,7 +213,7 @@ export default function BookingForm({ provider }) {
           Available Time Slots ({date})
         </label>
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-          {availableSlots.map((slot) => (
+          {openSlots.map((slot) => (
             <button
               key={slot}
               type="button"
@@ -188,6 +228,9 @@ export default function BookingForm({ provider }) {
             </button>
           ))}
         </div>
+        {openSlots.length === 0 && (
+          <p className="text-xs text-amber-800">{availabilityError || (availabilityLoading ? "Checking availability..." : "No time slots are currently available on this date. Choose another date.")}</p>
+        )}
       </div>
 
       {/* Patient Details */}
@@ -250,9 +293,33 @@ export default function BookingForm({ provider }) {
           </span>
         </div>
 
+        {paymentPreview.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-[11px] font-bold uppercase text-brand-muted">Payment methods preview only</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {paymentPreview.map((method) => (
+                <div key={method.id} className="p-3 bg-brand-bg border border-brand-border rounded-xl text-left">
+                  <p className="text-xs font-bold text-brand-navy">{method.label}</p>
+                  <p className="text-[10px] font-bold text-amber-800 mt-2">{method.accountName}</p>
+                  <p className="text-[10px] text-brand-muted">{method.accountNumber}</p>
+                  <p className="text-[10px] text-amber-800 mt-1">{method.instructions}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {paymentOptionsReady && !hasPaymentMethods && (
+          <p className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900">
+            {paymentPreview.length > 0
+              ? "Demo preview only. Real clinic payment accounts must be configured before booking can be submitted."
+              : "Online payment instructions are not available yet. Please contact the clinic before requesting an appointment."}
+          </p>
+        )}
+
         <button
           type="submit"
-          disabled={loading}
+          disabled={loading || availabilityLoading || Boolean(availabilityError) || !selectedSlot || !paymentOptionsReady || !hasPaymentMethods}
           className="w-full py-3 bg-brand-teal hover:bg-brand-teal-dark text-white rounded-xl text-xs font-bold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70"
         >
           {loading ? (
@@ -261,7 +328,7 @@ export default function BookingForm({ provider }) {
               <span>Verifying & Reserving Slot...</span>
             </>
           ) : (
-            <span>Confirm & Reserve Appointment</span>
+            <span>Request Appointment & Continue to Payment</span>
           )}
         </button>
 

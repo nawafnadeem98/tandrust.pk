@@ -23,6 +23,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import AppointmentProgress from "@/components/appointments/AppointmentProgress";
 
 export default function PatientDashboard() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export default function PatientDashboard() {
 
   const [activeTab, setActiveTab] = useState("overview");
   const [appointments, setAppointments] = useState([]);
+  const [appointmentNotifications, setAppointmentNotifications] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [family, setFamily] = useState([]);
   const [savedData, setSavedData] = useState({ savedArticles: [], savedProviders: [] });
@@ -97,6 +99,7 @@ export default function PatientDashboard() {
       if (appRes.ok) {
         const d = await appRes.json();
         setAppointments(d.appointments || []);
+        setAppointmentNotifications(d.notifications || []);
       }
       if (docRes.ok) {
         const d = await docRes.json();
@@ -268,7 +271,7 @@ export default function PatientDashboard() {
                 <div className="p-5 bg-white rounded-3xl border border-brand-border shadow-xs">
                   <p className="text-xs text-brand-muted">Active Bookings</p>
                   <p className="text-2xl font-black text-brand-navy mt-1">
-                    {appointments.filter((a) => a.status !== "CANCELLED").length}
+                    {appointments.filter((a) => !["CANCELLED", "REJECTED"].includes(a.status)).length}
                   </p>
                   <span className="text-[10px] text-brand-teal font-medium mt-1 inline-block">
                     Verified Slots
@@ -344,6 +347,23 @@ export default function PatientDashboard() {
                   </div>
                 )}
               </div>
+
+              {appointmentNotifications.length > 0 && (
+                <section className="bg-white rounded-3xl p-6 border border-brand-border shadow-xs space-y-3">
+                  <h2 className="text-sm font-bold text-brand-navy flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-brand-teal" /> Appointment Updates
+                  </h2>
+                  <div className="divide-y divide-brand-border">
+                    {appointmentNotifications.map((notification) => (
+                      <Link key={notification.id} href={notification.link || "/my-account"} className="block py-3 first:pt-0 last:pb-0 hover:bg-brand-bg">
+                        <p className="text-xs font-semibold text-brand-navy">{notification.title}</p>
+                        <p className="text-xs text-brand-muted mt-1">{notification.message}</p>
+                        <time className="block text-[10px] text-slate-400 mt-1">{new Date(notification.createdAt).toLocaleString()}</time>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
           )}
 
@@ -394,6 +414,9 @@ export default function PatientDashboard() {
                         <p className="text-xs text-brand-muted">
                           📅 {app.date} at {app.timeSlot} • Fee: PKR {app.fee}
                         </p>
+                        <div className="pt-3">
+                          <AppointmentProgress status={app.status} />
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-2">

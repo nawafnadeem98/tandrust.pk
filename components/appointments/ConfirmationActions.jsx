@@ -11,7 +11,7 @@ export default function ConfirmationActions({ appointment }) {
   const [cancelReason, setCancelReason] = useState("");
   const [statusMessage, setStatusMessage] = useState(null);
 
-  const isCancelled = appointment.status === "CANCELLED";
+  const isTerminal = ["CANCELLED", "REJECTED", "COMPLETED"].includes(appointment.status);
 
   const handleCancel = async () => {
     setLoading(true);
@@ -39,10 +39,10 @@ export default function ConfirmationActions({ appointment }) {
     }
   };
 
-  if (isCancelled) {
+  if (isTerminal) {
     return (
-      <div className="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-900">
-        <p className="font-bold">This booking has been cancelled.</p>
+      <div className={`p-4 border rounded-2xl text-xs ${appointment.status === "REJECTED" || appointment.status === "CANCELLED" ? "bg-red-50 border-red-200 text-red-900" : "bg-brand-bg border-brand-border text-brand-navy"}`}>
+        <p className="font-bold">{appointment.status === "CANCELLED" ? "This booking has been cancelled." : appointment.status === "REJECTED" ? "This appointment request was rejected." : "This appointment has been completed."}</p>
         {appointment.cancellationReason && (
           <p className="mt-1 text-red-800">Reason: {appointment.cancellationReason}</p>
         )}

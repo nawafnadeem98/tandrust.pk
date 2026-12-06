@@ -29,9 +29,13 @@ enum VerificationStatus {
 }
 
 enum AppointmentStatus {
+  PENDING_PAYMENT
+  PAYMENT_UNDER_REVIEW
+  PAYMENT_VERIFIED
   SCHEDULED
   CONFIRMED
   COMPLETED
+  REJECTED
   CANCELLED
   RESCHEDULED
 }
@@ -263,7 +267,7 @@ model Appointment {
   serviceName        String            @default("Consultation")
   date               String            // Format YYYY-MM-DD
   timeSlot           String            // e.g. "10:00 AM"
-  status             AppointmentStatus @default(CONFIRMED)
+  status             AppointmentStatus @default(PENDING_PAYMENT)
   patientName        String
   patientPhone       String
   patientEmail       String
@@ -271,16 +275,25 @@ model Appointment {
   cancellationReason String?
   fee                Int               @default(2000) // PKR
   isPaid             Boolean           @default(false)
+  paymentMethod      String?
+  paymentTransactionId String?
+  paymentProof       Bytes?
+  paymentProofMimeType String?
+  paymentProofName   String?
+  paymentSubmittedAt DateTime?
+  paymentVerifiedAt  DateTime?
+  paymentVerifiedBy  String?
+  paymentExpiresAt   DateTime?
   isTelehealth       Boolean           @default(false)
   telehealthLink     String?
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
 
-  // Strict constraint preventing double booking for same provider at same date and slot unless cancelled
-  @@unique([providerId, date, timeSlot], name: "provider_slot_unique")
   @@index([patientId])
   @@index([providerId])
   @@index([date])
+  @@index([providerId, date, timeSlot, status])
+  @@index([status, paymentExpiresAt])
 }
 
 model HealthArticle {

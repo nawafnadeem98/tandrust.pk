@@ -10,6 +10,7 @@ import {
   FileText,
   ShieldAlert,
   Settings,
+  Calendar,
   CheckCircle2,
   XCircle,
   Plus,
@@ -31,6 +32,7 @@ export default function AdminPortal() {
   const [usersList, setUsersList] = useState([]);
   const [providersList, setProvidersList] = useState([]);
   const [articlesList, setArticlesList] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [verificationForms, setVerificationForms] = useState({});
   const [loading, setLoading] = useState(true);
 
@@ -74,6 +76,7 @@ export default function AdminPortal() {
         fetch("/api/admin/providers"),
         fetch("/api/admin/articles"),
       ]);
+      const appointmentRes = canVerifyDoctors ? await fetch("/api/appointments") : null;
 
       if (metRes.ok) {
         const d = await metRes.json();
@@ -92,10 +95,29 @@ export default function AdminPortal() {
         const d = await artRes.json();
         setArticlesList(d.articles || []);
       }
+      if (appointmentRes?.ok) {
+        const d = await appointmentRes.json();
+        setAppointments(d.appointments || []);
+      }
     } catch (e) {
       console.error("Admin load error:", e);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleAppointmentAction = async (appointmentId, action) => {
+    try {
+      const response = await fetch("/api/appointments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ appointmentId, action }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to update appointment.");
+      await loadData();
+    } catch (error) {
+      alert(error.message);
     }
   };
 
@@ -244,6 +266,7 @@ export default function AdminPortal() {
             { id: "dashboard", label: "Dashboard Metrics", icon: LayoutDashboard },
             { id: "articles", label: `Clinical Articles (${articlesList.length})`, icon: FileText },
             ...(canVerifyDoctors ? [{ id: "providers", label: `Doctor Approvals (${providersList.length})`, icon: Stethoscope }] : []),
+            ...(canVerifyDoctors ? [{ id: "appointments", label: `Appointment Review (${appointments.length})`, icon: Calendar }] : []),
             { id: "users", label: `Registered Users (${usersList.length})`, icon: Users },
             { id: "audit", label: "Security & Audit Logs", icon: ShieldAlert },
           ].map((tab) => {
@@ -321,6 +344,46 @@ export default function AdminPortal() {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === "appointments" && canVerifyDoctors && (
+            <section className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-5">
+              <div className="border-b border-brand-border pb-4">
+                <h2 className="text-lg font-bold text-brand-navy">Appointment & Payment Review</h2>
+                <p className="text-xs text-brand-muted">Verify submitted payments before approving an appointment.</p>
+              </div>
+              {appointments.length === 0 ? (
+                <p className="py-10 text-center text-xs text-brand-muted">No appointment requests are available.</p>
+              ) : (
+                <div className="space-y-3">
+                  {appointments.map((appointment) => (
+                    <article key={appointment.id} className="p-4 sm:p-5 bg-brand-bg border border-brand-border rounded-2xl flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                      <div className="space-y-1 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2 py-1 bg-white border border-brand-border rounded-lg font-bold text-brand-navy">{appointment.status.replaceAll("_", " ")}</span>
+                          <span className="font-mono text-brand-muted">#{appointment.id.slice(0, 8)}</span>
+                        </div>
+                        <p className="font-bold text-brand-navy">{appointment.patientName} · {appointment.patientPhone}</p>
+                        <p className="text-brand-muted">{appointment.patientEmail} · {appointment.provider?.fullName}</p>
+                        <p className="text-brand-muted">{appointment.date} at {appointment.timeSlot} · PKR {appointment.fee.toLocaleString()}</p>
+                        <p className="text-brand-muted">Payment: {appointment.paymentMethod || "Not submitted"} · Ref: {appointment.paymentTransactionId || "—"}</p>
+                        {appointment.paymentProofName && (
+                          <a href={`/api/appointments/${appointment.id}/payment-proof`} target="_blank" rel="noreferrer" className="inline-block pt-2">
+                            <img src={`/api/appointments/${appointment.id}/payment-proof`} alt={`Payment proof for ${appointment.patientName}`} className="max-h-44 max-w-60 rounded-lg border border-brand-border object-contain bg-white" />
+                            <span className="block text-[10px] text-brand-teal underline">Open full payment proof</span>
+                          </a>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {appointment.status === "PAYMENT_UNDER_REVIEW" && <button onClick={() => handleAppointmentAction(appointment.id, "VERIFY_PAYMENT")} className="px-3 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold">Verify & Confirm</button>}
+                        {appointment.status === "PAYMENT_VERIFIED" && <button onClick={() => handleAppointmentAction(appointment.id, "CONFIRM")} className="px-3 py-2 bg-brand-teal text-white rounded-lg text-xs font-bold">Approve & Confirm</button>}
+                        {["PENDING_PAYMENT", "PAYMENT_UNDER_REVIEW", "PAYMENT_VERIFIED"].includes(appointment.status) && <button onClick={() => handleAppointmentAction(appointment.id, "REJECT")} className="px-3 py-2 bg-white border border-red-200 text-red-700 rounded-lg text-xs font-semibold">Reject</button>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           {/* TAB 2: ARTICLES CMS */}

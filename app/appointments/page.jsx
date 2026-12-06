@@ -29,8 +29,7 @@ export default async function AppointmentsHubPage() {
           Book a Consultation with a Verified Doctor
         </h1>
         <p className="text-sm sm:text-base text-brand-muted max-w-2xl leading-relaxed">
-          Select your specialist, pick an open date and time slot, and receive instant booking confirmation.
-          Protected by strict conflict-prevention algorithms.
+          Choose a doctor and an available time, then submit payment for review. Your appointment is confirmed after payment verification and provider approval.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-2">
@@ -51,11 +50,11 @@ export default async function AppointmentsHubPage() {
         </div>
       </div>
 
-      {/* Featured Doctors for Instant Booking */}
+      {/* Featured verified doctors */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-brand-navy">
-            Doctors with Immediate Slot Availability
+            Featured Verified Doctors
           </h2>
           <Link href="/services/doctors" className="text-xs font-semibold text-brand-teal hover:underline flex items-center gap-1">
             <span>View all doctors</span>

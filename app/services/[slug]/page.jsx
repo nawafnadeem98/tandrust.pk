@@ -56,6 +56,9 @@ export default async function ProviderDetailPage({ params }) {
       province: true,
       facilityId: true,
       facility: { select: { name: true } },
+      availabilities: {
+        select: { dayOfWeek: true, startTime: true, endTime: true, slotDuration: true, isAvailable: true },
+      },
     },
   });
 
