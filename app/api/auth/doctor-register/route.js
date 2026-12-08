@@ -2,8 +2,8 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 const { prisma } = require("@/lib/prisma");
 const { hashPassword, signToken, COOKIE_NAME } = require("@/lib/auth");
-const { doctorApplicationSchema } = require("@/lib/validations");
-const { encryptCnic, encryptDocument } = require("@/lib/doctorPrivacy");
+const { doctorRegistrationSchema } = require("@/lib/validations");
+const { encryptDocument } = require("@/lib/doctorPrivacy");
 const { logAudit } = require("@/lib/audit");
 
 export const runtime = "nodejs";
@@ -53,13 +53,12 @@ export async function POST(request) {
   try {
     const formData = await request.formData();
     const input = Object.fromEntries(
-      ["name", "email", "password", "phone", "city", "province", "fatherName", "cnic",
-        "dateOfBirth", "gender", "residentialAddress", "pmdcNumber", "medicalQualification",
-        "medicalCollege", "graduationYear", "doctorType", "specialty",
-        "postgraduateQualification", "experienceYears", "hospitalName", "consultationType", "consultationFee", "language"]
+      ["name", "email", "password", "confirmPassword", "phone", "city", "province", "pmdcNumber",
+        "professionalQualification", "specialty", "hospitalName"]
         .map((key) => [key, formData.get(key) || ""])
     );
-    const validation = doctorApplicationSchema.safeParse(input);
+    input.consentAccurate = formData.get("consentAccurate") === "true";
+    const validation = doctorRegistrationSchema.safeParse(input);
     if (!validation.success) {
       return NextResponse.json(
         { error: validation.error.errors[0]?.message || "Please check your application details." },
@@ -67,25 +66,16 @@ export async function POST(request) {
       );
     }
     const data = validation.data;
-    if (data.doctorType === "SPECIALIST" && !data.postgraduateQualification) {
-      return NextResponse.json({ error: "Postgraduate qualification is required for specialists." }, { status: 400 });
-    }
-    if (data.doctorType === "DENTIST" && data.medicalQualification !== "BDS") {
-      return NextResponse.json({ error: "Dentists must select BDS as their primary qualification." }, { status: 400 });
-    }
-    if (data.doctorType !== "DENTIST" && data.medicalQualification !== "MBBS") {
-      return NextResponse.json({ error: "Physicians must select MBBS as their primary qualification." }, { status: 400 });
-    }
     const documents = [];
-    for (const [key, required, imageOnly] of [
-      ["degree", true, false],
-      ["pmdcCertificate", true, false],
-      ["pmdcLicense", true, false],
-      ["cnicDocument", true, false],
-      ["postgraduateDocument", data.doctorType === "SPECIALIST" || Boolean(data.postgraduateQualification), false],
-      ["photograph", true, true],
+    for (const [key, imageOnly] of [
+      ["degree", false],
+      ["pmdcCertificate", false],
+      ["pmdcLicense", false],
+      ["cnicDocument", false],
+      ["postgraduateDocument", false],
+      ["photograph", true],
     ]) {
-      const document = await readDocument(formData, key, required, imageOnly);
+      const document = await readDocument(formData, key, false, imageOnly);
       if (document) documents.push(document);
     }
     if (documents.reduce((total, document) => total + document.fileSize, 0) > MAX_TOTAL_SIZE) {
@@ -102,7 +92,10 @@ export async function POST(request) {
 
     const passwordHash = await hashPassword(data.password);
     const fullName = data.name.trim();
-    const specialty = data.doctorType === "GENERAL_PHYSICIAN" ? "General Physician" : data.specialty;
+    const specialty = data.specialty || "General Medicine";
+    const normalizedQualification = data.professionalQualification.toUpperCase();
+    const doctorType = normalizedQualification.includes("BDS")
+      ? "DENTIST" : data.specialty ? "SPECIALIST" : "GENERAL_PHYSICIAN";
     const slug = `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "doctor"}-${crypto.randomUUID().slice(0, 8)}`;
     const user = await prisma.user.create({
       data: {
@@ -115,11 +108,7 @@ export async function POST(request) {
         language: data.language,
         role: "PROVIDER",
         profile: {
-          create: {
-            dateOfBirth: new Date(data.dateOfBirth),
-            gender: data.gender,
-            address: data.residentialAddress,
-          },
+          create: {},
         },
         provider: {
           create: {
@@ -127,11 +116,11 @@ export async function POST(request) {
             slug,
             pmcNumber: data.pmdcNumber,
             specialty,
-            subSpecialties: data.doctorType === "SPECIALIST" ? specialty : null,
-            experienceYears: data.experienceYears,
-            qualifications: [data.medicalQualification, data.postgraduateQualification].filter(Boolean).join(", "),
+            subSpecialties: doctorType === "SPECIALIST" ? specialty : null,
+            experienceYears: 0,
+            qualifications: data.professionalQualification,
             bio: "",
-            consultationFee: data.consultationFee,
+            consultationFee: 2000,
             rating: 0,
             reviewCount: 0,
             clinicAddress: data.hospitalName || null,
@@ -140,19 +129,11 @@ export async function POST(request) {
             province: data.province,
             phone: data.phone,
             email,
-            telehealthEnabled: ["ONLINE", "BOTH"].includes(data.consultationType),
+            telehealthEnabled: true,
             verificationStatus: "PENDING",
             isVerified: false,
-            fatherName: data.fatherName,
-            cnicEncrypted: encryptCnic(data.cnic.replace(/-/g, "")),
-            dateOfBirth: new Date(data.dateOfBirth),
-            gender: data.gender,
-            residentialAddress: data.residentialAddress,
-            doctorType: data.doctorType,
-            medicalCollege: data.medicalCollege,
-            graduationYear: data.graduationYear,
-            postgraduateQualification: data.postgraduateQualification || null,
-            consultationType: data.consultationType,
+            doctorType,
+            consultationType: "BOTH",
             verificationDocuments: {
               create: documents.map((document) => ({
                 ...document,
@@ -165,6 +146,11 @@ export async function POST(request) {
           create: [{
             consentType: "TERMS_AND_PRIVACY",
             granted: true,
+            ipAddress: request.headers.get("x-forwarded-for") || "127.0.0.1",
+            userAgent: request.headers.get("user-agent"),
+          }, {
+            consentType: "DOCTOR_INFORMATION_ACCURATE",
+            granted: data.consentAccurate,
             ipAddress: request.headers.get("x-forwarded-for") || "127.0.0.1",
             userAgent: request.headers.get("user-agent"),
           }],

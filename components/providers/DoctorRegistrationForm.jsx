@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, FileText, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, FileText, Loader2, Lock, Mail, MapPin, Phone, ShieldCheck, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 const { PAKISTAN_CITIES, PAKISTAN_PROVINCES, HEALTHCARE_SPECIALTIES } = require("@/lib/constants");
 
@@ -37,7 +37,116 @@ function Field({ label, children, required = false }) {
 
 const inputClass = "w-full px-3 py-2.5 bg-brand-bg rounded-xl border border-brand-border text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal";
 
-export default function DoctorRegistrationForm({ isResubmission = false }) {
+function DoctorSignupForm({ onBack, locations }) {
+  const router = useRouter();
+  const { refresh } = useAuth();
+  const [form, setForm] = useState({
+    name: "", email: "", phone: "", city: "", province: "Punjab", pmdcNumber: "",
+    professionalQualification: "", specialty: "", hospitalName: "",
+    password: "", confirmPassword: "",
+  });
+  const [otherCity, setOtherCity] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [consentAccurate, setConsentAccurate] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (form.password !== form.confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const body = new FormData();
+      Object.entries({ ...form, city: form.city === "__OTHER__" ? otherCity.trim() : form.city })
+        .forEach(([key, value]) => body.append(key, value));
+      body.append("consentAccurate", String(consentAccurate));
+      const response = await fetch("/api/auth/doctor-register", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to submit your application.");
+      await refresh();
+      router.push("/provider-dashboard");
+    } catch (submitError) {
+      setError(submitError.message || "Unable to submit your application.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs">
+        {onBack && <button type="button" onClick={onBack} className="mb-5 text-sm font-semibold text-brand-teal inline-flex items-center gap-2"><ArrowLeft className="w-4 h-4" /> Back to account type</button>}
+        <div className="flex items-start gap-3 mb-6">
+          <div className="p-3 bg-brand-mint rounded-2xl"><ShieldCheck className="w-6 h-6 text-brand-teal" /></div>
+          <div>
+            <p className="text-xs uppercase tracking-wide text-brand-teal font-bold">Doctor registration</p>
+            <h1 className="text-2xl font-extrabold text-brand-navy mt-1">Create your doctor account</h1>
+            <p className="text-sm text-brand-muted mt-2">Applications are reviewed by our administrators. Entering a PM&amp;DC number does not verify or approve your profile.</p>
+          </div>
+        </div>
+
+        {error && <div role="alert" className="mb-5 p-3.5 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-start gap-2"><AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /><span>{error}</span></div>}
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <section className="space-y-4">
+            <h2 className="text-base font-bold text-brand-navy">Personal information</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="Full name" required><div className="relative"><User className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><input name="name" value={form.name} onChange={updateField} required minLength={2} autoComplete="name" placeholder="Your full name" className={`${inputClass} pl-10`} /></div></Field>
+              <Field label="Email address" required><div className="relative"><Mail className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><input name="email" type="email" value={form.email} onChange={updateField} required autoComplete="email" placeholder="name@example.com" className={`${inputClass} pl-10`} /></div></Field>
+              <Field label="Mobile number" required><div className="relative"><Phone className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><input name="phone" type="tel" value={form.phone} onChange={updateField} required minLength={8} autoComplete="tel" placeholder="+92 300 1234567" className={`${inputClass} pl-10`} /></div></Field>
+            </div>
+          </section>
+
+          <section className="space-y-4 border-t border-brand-border pt-5">
+            <h2 className="text-base font-bold text-brand-navy">Professional information</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="PM&DC registration number" required><input name="pmdcNumber" value={form.pmdcNumber} onChange={updateField} required minLength={4} autoComplete="off" placeholder="As shown on your registration" className={inputClass} /></Field>
+              <Field label="Professional qualification" required><input name="professionalQualification" value={form.professionalQualification} onChange={updateField} required minLength={2} placeholder="e.g. MBBS, BDS, FCPS" className={inputClass} /></Field>
+              <Field label="Specialization"><select name="specialty" value={form.specialty} onChange={updateField} className={inputClass}><option value="">Select specialization (optional)</option>{HEALTHCARE_SPECIALTIES.map((specialty) => <option key={specialty} value={specialty}>{specialty}</option>)}</select></Field>
+              <Field label="Province / territory" required><select name="province" value={form.province} onChange={(event) => { setForm((current) => ({ ...current, province: event.target.value, city: "" })); setOtherCity(""); }} required className={inputClass}><option value="">Select province / territory</option>{Object.keys(locations).map((province) => <option key={province} value={province}>{province}</option>)}</select></Field>
+              <Field label="City" required><div className="relative"><MapPin className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><select name="city" value={form.city} onChange={(event) => { updateField(event); if (event.target.value !== "__OTHER__") setOtherCity(""); }} required className={`${inputClass} pl-10`}><option value="">Select city</option>{(locations[form.province] || []).map((city) => <option key={city} value={city}>{city}</option>)}{form.province && <option value="__OTHER__">Other city</option>}</select></div></Field>
+              {form.city === "__OTHER__" && <Field label="Enter your city" required><input value={otherCity} onChange={(event) => setOtherCity(event.target.value)} required placeholder="City or town" className={inputClass} /></Field>}
+              <Field label="Hospital / clinic name"><input name="hospitalName" value={form.hospitalName} onChange={updateField} placeholder="Optional" className={inputClass} /></Field>
+            </div>
+            <p className="text-xs text-brand-muted">PM&amp;DC credentials are checked manually against the official register during review. No automatic PM&amp;DC or OTP verification is available.</p>
+          </section>
+
+          <section className="space-y-4 border-t border-brand-border pt-5">
+            <h2 className="text-base font-bold text-brand-navy">Account security</h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <Field label="Password (8+ characters, one uppercase letter and one number)" required><div className="relative"><Lock className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><input name="password" type={showPassword ? "text" : "password"} value={form.password} onChange={updateField} required minLength={8} pattern="(?=.*[A-Z])(?=.*\d).{8,}" autoComplete="new-password" className={`${inputClass} pl-10 pr-11`} /><button type="button" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-2.5 text-brand-muted">{showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button></div></Field>
+              <Field label="Confirm password" required><div className="relative"><Lock className="w-4 h-4 text-brand-muted absolute left-3 top-3" /><input name="confirmPassword" type={showConfirmPassword ? "text" : "password"} value={form.confirmPassword} onChange={updateField} required minLength={8} autoComplete="new-password" className={`${inputClass} pl-10 pr-11`} /><button type="button" onClick={() => setShowConfirmPassword((shown) => !shown)} aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"} className="absolute right-3 top-2.5 text-brand-muted">{showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button></div></Field>
+            </div>
+          </section>
+
+          <label className="flex gap-2 items-start text-sm leading-relaxed text-brand-muted">
+            <input type="checkbox" required checked={consentAccurate} onChange={(event) => setConsentAccurate(event.target.checked)} className="mt-1 accent-teal-700" />
+            <span>I confirm that the information submitted is accurate and authentic.</span>
+          </label>
+          <div className="p-3 rounded-xl bg-brand-bg border border-brand-border text-xs text-brand-muted">Your application will remain pending until an administrator completes the manual review. A verified badge is shown only after approval.</div>
+          <button type="submit" disabled={loading} className="w-full py-3 bg-brand-teal hover:bg-brand-teal-dark text-white rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 disabled:opacity-70">
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}{loading ? "Submitting application" : "Submit for review"}
+          </button>
+        </form>
+        <p className="text-center text-xs text-brand-muted mt-5">Already registered? <Link href="/login" className="text-brand-teal font-semibold underline">Sign in</Link></p>
+      </div>
+    </div>
+  );
+}
+
+export default function DoctorRegistrationForm({ isResubmission = false, onBack, locations }) {
+  if (!isResubmission) return <DoctorSignupForm onBack={onBack} locations={locations} />;
+  return <DoctorVerificationForm />;
+}
+
+function DoctorVerificationForm() {
+  const isResubmission = true;
   const router = useRouter();
   const { user, loading: authLoading, refresh } = useAuth();
   const formRef = useRef(null);

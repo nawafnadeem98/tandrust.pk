@@ -14,6 +14,8 @@ describe("Validation Schemas Tests", () => {
       name: "Muhammad Ali",
       email: "ali@example.com",
       password: "Password123",
+      confirmPassword: "Password123",
+      consentAccepted: true,
       phone: "+92 300 1234567",
       city: "Lahore",
       province: "Punjab",
@@ -24,11 +26,27 @@ describe("Validation Schemas Tests", () => {
     assert.strictEqual(res.success, true);
   });
 
+  test("registerSchema rejects mismatched passwords and missing consent", () => {
+    const invalid = {
+      name: "Muhammad Ali",
+      email: "ali@example.com",
+      password: "Password123",
+      confirmPassword: "Different123",
+      consentAccepted: false,
+    };
+    const res = registerSchema.safeParse(invalid);
+    assert.strictEqual(res.success, false);
+    assert.ok(res.error.errors.some((issue) => issue.path[0] === "confirmPassword"));
+    assert.ok(res.error.errors.some((issue) => issue.path[0] === "consentAccepted"));
+  });
+
   test("registerSchema fails with weak password (missing number)", () => {
     const invalid = {
       name: "Ali",
       email: "ali@example.com",
       password: "PasswordOnly",
+      confirmPassword: "PasswordOnly",
+      consentAccepted: true,
     };
     const res = registerSchema.safeParse(invalid);
     assert.strictEqual(res.success, false);

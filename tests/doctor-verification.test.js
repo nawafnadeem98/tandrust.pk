@@ -1,6 +1,6 @@
 const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
-const { doctorApplicationSchema } = require("../lib/validations");
+const { doctorApplicationSchema, doctorRegistrationSchema } = require("../lib/validations");
 const { encryptCnic, decryptCnic, encryptDocument, decryptDocument, sanitizeProvider } = require("../lib/doctorPrivacy");
 
 const validApplication = {
@@ -30,6 +30,61 @@ const validApplication = {
 };
 
 describe("Doctor verification application", () => {
+  test("accepts a minimal doctor registration and normalizes PMDC number", () => {
+    const result = doctorRegistrationSchema.safeParse({
+      name: "Ayesha Khan",
+      email: "doctor@example.pk",
+      password: "Doctor123",
+      confirmPassword: "Doctor123",
+      phone: "+92 300 1234567",
+      city: "Lahore",
+      province: "Sindh",
+      pmdcNumber: " pmdc-12345-p ",
+      professionalQualification: "MBBS, FCPS",
+      consentAccurate: true,
+    });
+    assert.equal(result.success, true);
+    assert.equal(result.data.pmdcNumber, "PMDC-12345-P");
+    assert.equal(result.data.specialty, "");
+    assert.equal(result.data.province, "Sindh");
+    assert.equal(result.data.language, "en");
+  });
+
+  test("rejects doctor password mismatch and missing accuracy consent", () => {
+    const input = {
+      name: "Ayesha Khan",
+      email: "doctor@example.pk",
+      password: "Doctor123",
+      confirmPassword: "Different123",
+      phone: "+92 300 1234567",
+      city: "Lahore",
+      province: "Punjab",
+      pmdcNumber: "PMDC-12345",
+      professionalQualification: "MBBS",
+      consentAccurate: false,
+    };
+    const result = doctorRegistrationSchema.safeParse(input);
+    assert.equal(result.success, false);
+    assert.ok(result.error.errors.some((issue) => issue.path[0] === "confirmPassword"));
+    assert.ok(result.error.errors.some((issue) => issue.path[0] === "consentAccurate"));
+  });
+
+  test("rejects a province outside the registration regions", () => {
+    const result = doctorRegistrationSchema.safeParse({
+      name: "Ayesha Khan",
+      email: "doctor@example.pk",
+      password: "Doctor123",
+      confirmPassword: "Doctor123",
+      phone: "+92 300 1234567",
+      city: "Lahore",
+      province: "Unknown Region",
+      pmdcNumber: "PMDC-12345",
+      professionalQualification: "MBBS",
+      consentAccurate: true,
+    });
+    assert.equal(result.success, false);
+  });
+
   test("validates doctor application data and normalizes PMDC number", () => {
     const result = doctorApplicationSchema.safeParse(validApplication);
     assert.equal(result.success, true);
