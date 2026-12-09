@@ -15,13 +15,14 @@ import {
 } from "@/components/ui/AnimationWrappers";
 
 // ── Animated hero left column ─────────────────────────────────────────────────
-export function AnimatedHeroLeft({ children }) {
+export function AnimatedHeroLeft({ children, className = "", dir }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -40 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      className="lg:col-span-7 space-y-6"
+      className={`lg:col-span-7 space-y-6 ${className}`}
+      dir={dir}
     >
       {children}
     </motion.div>
@@ -29,13 +30,14 @@ export function AnimatedHeroLeft({ children }) {
 }
 
 // ── Animated hero right column ────────────────────────────────────────────────
-export function AnimatedHeroCard({ children }) {
+export function AnimatedHeroCard({ children, dir }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: 40, scale: 0.95 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
       transition={{ duration: 0.75, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
       className="lg:col-span-5 relative"
+      dir={dir}
     >
       <motion.div
         className="absolute -top-8 -right-8 w-40 h-40 rounded-full bg-brand-teal/10 blur-2xl pointer-events-none"

@@ -83,8 +83,8 @@ export default async function HomePage() {
         </div>
 
         <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <AnimatedHeroLeft>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center" dir="ltr">
+            <AnimatedHeroLeft className="[dir=rtl]:text-right" dir="auto">
               <AnimatedBadge className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-teal/10 border border-brand-teal/20 text-brand-teal text-xs font-semibold w-fit">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Your Health. Your Care. Your Pakistan.</span>
@@ -139,7 +139,7 @@ export default async function HomePage() {
             </AnimatedHeroLeft>
 
             {/* Right: Hero portal card */}
-            <AnimatedHeroCard>
+            <AnimatedHeroCard dir="auto">
               <div className="relative mx-auto max-w-md bg-white rounded-3xl p-6 shadow-xl border border-brand-border/80 space-y-5">
                 {/* Live badge */}
                 <div className="absolute -top-3 -right-3 flex items-center gap-1.5 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-lg">

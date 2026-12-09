@@ -114,14 +114,29 @@ export default function Header() {
               <span className="text-slate-300">|</span>
 
               {/* Language Switcher */}
-              <div className="flex items-center gap-1">
-                <Globe className="w-3.5 h-3.5 text-brand-teal" />
+              <div className="flex items-center gap-1 rounded-lg border border-brand-border bg-white p-0.5" role="group" aria-label="Language">
+                <Globe className="w-3.5 h-3.5 text-brand-teal ml-1" />
                 <button
-                  onClick={() => setLanguage(language === "en" ? "ur" : "en")}
-                  className="font-semibold text-brand-navy hover:text-brand-teal transition-colors px-1.5 py-0.5 rounded hover:bg-brand-mint/60"
-                  aria-label="Toggle English or Urdu language"
+                  type="button"
+                  onPointerDown={() => setLanguage("en")}
+                  onClick={(event) => {
+                    if (event.detail === 0) setLanguage("en");
+                  }}
+                  aria-pressed={language === "en"}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md ${language === "en" ? "bg-brand-teal text-white" : "text-brand-navy hover:bg-brand-mint/60"}`}
                 >
-                  {language === "en" ? "اردو" : "English"}
+                  English
+                </button>
+                <button
+                  type="button"
+                  onPointerDown={() => setLanguage("ur")}
+                  onClick={(event) => {
+                    if (event.detail === 0) setLanguage("ur");
+                  }}
+                  aria-pressed={language === "ur"}
+                  className={`text-xs font-semibold px-2 py-1 rounded-md font-urdu ${language === "ur" ? "bg-brand-teal text-white" : "text-brand-navy hover:bg-brand-mint/60"}`}
+                >
+                  اردو
                 </button>
               </div>
             </div>
@@ -529,13 +544,31 @@ export default function Header() {
             >
             {/* Mobile language & emergency quick dial */}
             <div className="flex items-center justify-between pb-3 border-b border-brand-border">
-              <button
-                onClick={() => setLanguage(language === "en" ? "ur" : "en")}
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 bg-brand-bg rounded-lg border border-brand-border"
-              >
-                <Globe className="w-3.5 h-3.5 text-brand-teal" />
-                <span>{language === "en" ? "اردو میں دیکھیں" : "Switch to English"}</span>
-              </button>
+              <div className="flex items-center gap-1 rounded-lg border border-brand-border bg-white p-1" role="group" aria-label="Language">
+                <Globe className="w-3.5 h-3.5 text-brand-teal mx-1" />
+                <button
+                  type="button"
+                  onPointerDown={() => setLanguage("en")}
+                  onClick={(event) => {
+                    if (event.detail === 0) setLanguage("en");
+                  }}
+                  aria-pressed={language === "en"}
+                  className={`text-xs font-bold px-2.5 py-1.5 rounded-md ${language === "en" ? "bg-brand-teal text-white" : "text-brand-navy bg-brand-bg"}`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onPointerDown={() => setLanguage("ur")}
+                  onClick={(event) => {
+                    if (event.detail === 0) setLanguage("ur");
+                  }}
+                  aria-pressed={language === "ur"}
+                  className={`text-xs font-bold px-2.5 py-1.5 rounded-md font-urdu ${language === "ur" ? "bg-brand-teal text-white" : "text-brand-navy bg-brand-bg"}`}
+                >
+                  اردو
+                </button>
+              </div>
 
               <a
                 href="tel:1122"

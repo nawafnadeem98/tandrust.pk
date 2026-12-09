@@ -6,6 +6,7 @@ const SYSTEM =
   "Keep brand names (tandrust.pk), phone numbers, numbers, URLs and abbreviations such as CPR, BMI, PCOS in their original form or with the common Urdu name. " +
   "Medical meaning must stay accurate. Do not add explanations. Return ONLY a JSON array of strings with exactly the same number of items, in the same order.";
 const hits = new Map();
+const translationCache = new Map();
 
 export async function POST(request) {
   const ip = (request.headers.get("x-forwarded-for") || "local").split(",")[0].trim();
@@ -22,12 +23,22 @@ export async function POST(request) {
     return NextResponse.json({ error: "BAD_REQUEST" }, { status: 400 });
 
   try {
-    const prompt = `Translate these ${texts.length} texts into Urdu. Return a JSON array of exactly ${texts.length} strings.\n` + JSON.stringify(texts);
+    const cached = texts.map((text) => translationCache.get(text));
+    const uncachedIndexes = texts.map((text, index) => cached[index] == null ? index : -1).filter((index) => index >= 0);
+    if (!uncachedIndexes.length) return NextResponse.json({ translations: cached });
+
+    const uncachedTexts = uncachedIndexes.map((index) => texts[index]);
+    const prompt = `Translate these ${uncachedTexts.length} texts into Urdu. Return a JSON array of exactly ${uncachedTexts.length} strings.\n` + JSON.stringify(uncachedTexts);
     const reply = await callAI([{ role: "user", content: prompt }], "ur", SYSTEM, 2500);
     const m = reply.match(/\[[\s\S]*\]/);
     const out = m ? JSON.parse(m[0]) : null;
-    if (!Array.isArray(out) || out.length !== texts.length || out.some((s) => typeof s !== "string")) throw new Error("bad shape");
-    return NextResponse.json({ translations: out });
+    if (!Array.isArray(out) || out.length !== uncachedTexts.length || out.some((s) => typeof s !== "string")) throw new Error("bad shape");
+    uncachedTexts.forEach((text, index) => {
+      translationCache.set(text, out[index]);
+      if (translationCache.size > 500) translationCache.delete(translationCache.keys().next().value);
+    });
+    uncachedIndexes.forEach((textIndex, index) => { cached[textIndex] = out[index]; });
+    return NextResponse.json({ translations: cached });
   } catch (e) {
     if (e.code === "NOT_CONFIGURED") return NextResponse.json({ code: "NOT_CONFIGURED" }, { status: 503 });
     console.error("translate error:", e.message);

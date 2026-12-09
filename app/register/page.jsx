@@ -225,7 +225,7 @@ export default function RegisterPage() {
                 className="w-full px-3 py-2.5 bg-brand-bg rounded-xl border border-brand-border text-xs focus:outline-none"
               >
                 <option value="">Select city</option>
-                {PAKISTAN_REGISTRATION_LOCATIONS[formData.province].map((city) => (
+                {(PAKISTAN_REGISTRATION_LOCATIONS[formData.province] || PAKISTAN_CITIES).map((city) => (
                   <option key={city} value={city}>{city}</option>
                 ))}
                 <option value="__OTHER__">Other city</option>

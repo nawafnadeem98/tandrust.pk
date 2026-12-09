@@ -24,10 +24,12 @@ export function LanguageProvider({ children }) {
   }, []);
 
   const setLanguage = (lang) => {
-    setLanguageState(lang);
-    localStorage.setItem("sehat_lang", lang);
-    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
-    document.documentElement.lang = lang;
+    const nextLanguage = lang === "ur" ? "ur" : "en";
+    setLanguageState(nextLanguage);
+    localStorage.setItem("sehat_lang", nextLanguage);
+    document.documentElement.dir = nextLanguage === "ur" ? "rtl" : "ltr";
+    document.documentElement.lang = nextLanguage;
+    window.dispatchEvent(new CustomEvent("tandrust-language-change", { detail: { lang: nextLanguage } }));
   };
 
   const t = (path) => {
