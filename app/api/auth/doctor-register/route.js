@@ -92,6 +92,14 @@ export async function POST(request) {
       return NextResponse.json({ error: "This PMDC registration number is already associated with an application." }, { status: 409 });
     }
 
+    const passwordHash = await hashPassword(data.password);
+    const fullName = data.name.trim();
+    const specialty = data.specialty || "General Medicine";
+    const normalizedQualification = data.professionalQualification.toUpperCase();
+    const doctorType = normalizedQualification.includes("BDS")
+      ? "DENTIST" : data.specialty ? "SPECIALIST" : "GENERAL_PHYSICIAN";
+    const slug = `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "doctor"}-${crypto.randomUUID().slice(0, 8)}`;
+
     let profileImageUrl = null;
     const photograph = documents.find((document) => document.type === DOCUMENT_FIELDS.photograph);
     if (photograph) {
@@ -102,14 +110,6 @@ export async function POST(request) {
       await writeFile(path.join(uploadDir, fileName), photograph.content);
       profileImageUrl = `/uploads/doctor-profiles/${fileName}`;
     }
-
-    const passwordHash = await hashPassword(data.password);
-    const fullName = data.name.trim();
-    const specialty = data.specialty || "General Medicine";
-    const normalizedQualification = data.professionalQualification.toUpperCase();
-    const doctorType = normalizedQualification.includes("BDS")
-      ? "DENTIST" : data.specialty ? "SPECIALIST" : "GENERAL_PHYSICIAN";
-    const slug = `${fullName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "doctor"}-${crypto.randomUUID().slice(0, 8)}`;
     const user = await prisma.user.create({
       data: {
         name: fullName,
