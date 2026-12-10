@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { Calendar, Stethoscope, Video, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
+import DoctorAvatar from "@/components/providers/DoctorAvatar";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -69,7 +70,8 @@ export default async function AppointmentsHubPage() {
               className="bg-white rounded-3xl p-6 border border-brand-border shadow-xs hover:shadow-lg transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between">
+                <div className="flex items-start gap-3">
+                  <DoctorAvatar src={dr.profileImageUrl} name={`${dr.title} ${dr.fullName}`} className="h-16 w-16" />
                   <div>
                     <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">
                       tandrust.pk Verified Doctor

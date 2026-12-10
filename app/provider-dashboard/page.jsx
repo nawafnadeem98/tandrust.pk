@@ -18,12 +18,15 @@ import {
   Loader2,
   Phone,
   DollarSign,
+  Camera,
+  Trash2,
+  UserRound,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 export default function ProviderDashboardPage() {
   const router = useRouter();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, refresh } = useAuth();
 
   const [appointments, setAppointments] = useState([]);
   const [providerProfile, setProviderProfile] = useState(null);
@@ -35,6 +38,10 @@ export default function ProviderDashboardPage() {
   const [feeSaving, setFeeSaving] = useState(false);
   const [feeMessage, setFeeMessage] = useState(null);
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [photoPreview, setPhotoPreview] = useState("");
+  const [photoSaving, setPhotoSaving] = useState(false);
+  const [photoMessage, setPhotoMessage] = useState("");
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -76,6 +83,66 @@ export default function ProviderDashboardPage() {
       }
     } catch (e) {
       alert("Error updating appointment");
+    }
+  };
+
+  const handlePhotoChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setPhotoMessage("Please select a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoMessage("Profile picture must be 5 MB or smaller.");
+      return;
+    }
+
+    setSelectedPhoto(file);
+    setPhotoPreview(URL.createObjectURL(file));
+    setPhotoMessage("");
+  };
+
+  const handleSavePhoto = async () => {
+    if (!selectedPhoto) return;
+    setPhotoSaving(true);
+    setPhotoMessage("");
+    try {
+      const formData = new FormData();
+      formData.append("photo", selectedPhoto);
+      const res = await fetch("/api/provider/profile-image", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to upload profile picture.");
+      setProviderProfile((current) => ({ ...current, profileImageUrl: data.profileImageUrl }));
+      setSelectedPhoto(null);
+      setPhotoPreview("");
+      await refresh();
+      setPhotoMessage("Profile picture updated successfully.");
+    } catch (error) {
+      setPhotoMessage(error.message);
+    } finally {
+      setPhotoSaving(false);
+    }
+  };
+
+  const handleRemovePhoto = async () => {
+    setPhotoSaving(true);
+    setPhotoMessage("");
+    try {
+      const res = await fetch("/api/provider/profile-image", { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to remove profile picture.");
+      setSelectedPhoto(null);
+      setPhotoPreview("");
+      setProviderProfile((current) => ({ ...current, profileImageUrl: null }));
+      await refresh();
+      setPhotoMessage("Profile picture removed.");
+    } catch (error) {
+      setPhotoMessage(error.message);
+    } finally {
+      setPhotoSaving(false);
     }
   };
 
@@ -153,12 +220,21 @@ export default function ProviderDashboardPage() {
     };
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs">
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Doctor verification</span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">Your application is not yet approved</h1>
-          <p className="text-sm text-brand-muted mt-2">
-            Your doctor profile is private and appointments are disabled until an authorized administrator completes the manual verification.
-          </p>
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs flex items-center gap-4">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-brand-border bg-brand-mint flex items-center justify-center">
+            {providerProfile?.profileImageUrl ? (
+              <img src={providerProfile.profileImageUrl} alt={`${user.name} profile`} className="h-full w-full object-cover" />
+            ) : (
+              <UserRound className="h-9 w-9 text-brand-teal" />
+            )}
+          </div>
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-teal">Doctor verification</span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-navy mt-2">Your application is not yet approved</h1>
+            <p className="text-sm text-brand-muted mt-2">
+              Your doctor profile is private and appointments are disabled until an authorized administrator completes the manual verification.
+            </p>
+          </div>
         </div>
         <section className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs space-y-5">
           <div className="flex flex-wrap justify-between gap-3 items-center border-b border-brand-border pb-4">
@@ -219,7 +295,15 @@ export default function ProviderDashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       {/* Top Banner */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 border border-brand-border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1">
+        <div className="flex items-center gap-4">
+          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-brand-border bg-brand-mint flex items-center justify-center">
+            {photoPreview || providerProfile?.profileImageUrl ? (
+              <img src={photoPreview || providerProfile.profileImageUrl} alt={`${user.name} profile`} className="h-full w-full object-cover" />
+            ) : (
+              <UserRound className="h-9 w-9 text-brand-teal" />
+            )}
+          </div>
+          <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-teal bg-brand-mint px-2.5 py-0.5 rounded-full">
               Doctor Clinical Portal
@@ -233,14 +317,30 @@ export default function ProviderDashboardPage() {
             {user.provider?.specialty || "General Medicine"} • PMC License:{" "}
             <strong>{user.provider?.pmcNumber || "Verified"}</strong>
           </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <input id="doctor-profile-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="sr-only" />
+          <label htmlFor="doctor-profile-photo" className="cursor-pointer px-3 py-2 bg-brand-bg border border-brand-border rounded-xl text-xs font-bold text-brand-navy flex items-center gap-1.5 hover:bg-brand-mint">
+            <Camera className="h-3.5 w-3.5" /> Change photo
+          </label>
+          {selectedPhoto && (
+            <button type="button" onClick={handleSavePhoto} disabled={photoSaving} className="px-3 py-2 bg-brand-teal text-white rounded-xl text-xs font-bold disabled:opacity-60">
+              {photoSaving ? "Saving..." : "Save photo"}
+            </button>
+          )}
+          {(providerProfile?.profileImageUrl || selectedPhoto) && (
+            <button type="button" onClick={handleRemovePhoto} disabled={photoSaving} className="px-3 py-2 border border-red-200 bg-white text-red-700 rounded-xl text-xs font-bold flex items-center gap-1.5 disabled:opacity-60">
+              <Trash2 className="h-3.5 w-3.5" /> Remove
+            </button>
+          )}
           <span className="px-3 py-1 bg-emerald-100 text-emerald-800 rounded-xl text-xs font-bold border border-emerald-200 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4" />
             <span>            Verified Doctor</span>
           </span>
         </div>
+        {photoMessage && <p className="w-full text-xs font-semibold text-brand-muted md:text-right">{photoMessage}</p>}
       </div>
 
       {/* Tabs */}

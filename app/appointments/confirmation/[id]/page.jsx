@@ -18,6 +18,7 @@ import {
 import ConfirmationActions from "@/components/appointments/ConfirmationActions";
 import AppointmentProgress from "@/components/appointments/AppointmentProgress";
 import PaymentSubmission from "@/components/appointments/PaymentSubmission";
+import DoctorAvatar from "@/components/providers/DoctorAvatar";
 const { prisma } = require("@/lib/prisma");
 const { getSessionUser } = require("@/lib/auth");
 const { getPaymentMethods } = require("@/lib/appointmentPayments");
@@ -61,6 +62,7 @@ export default async function AppointmentConfirmationPage({ params }) {
           id: true,
           title: true,
           fullName: true,
+          profileImageUrl: true,
           specialty: true,
           qualifications: true,
           pmcNumber: true,
@@ -162,13 +164,16 @@ export default async function AppointmentConfirmationPage({ params }) {
               <Stethoscope className="w-4 h-4 text-brand-teal" />
               <span>Doctor Information</span>
             </h2>
-            <div className="space-y-1">
-              <p className="text-base font-bold text-brand-navy">
-                {appointment.provider.title} {appointment.provider.fullName}
-              </p>
+            <div className="flex items-start gap-3">
+              <DoctorAvatar src={appointment.provider.profileImageUrl} name={`${appointment.provider.title} ${appointment.provider.fullName}`} className="h-14 w-14" />
+              <div className="space-y-1">
+                <p className="text-base font-bold text-brand-navy">
+                  {appointment.provider.title} {appointment.provider.fullName}
+                </p>
               <p className="text-brand-teal font-semibold">{appointment.provider.specialty}</p>
               <p className="text-brand-muted font-mono">{appointment.provider.qualifications}</p>
               <p className="text-slate-500 pt-1">PMC: {appointment.provider.pmcNumber}</p>
+              </div>
             </div>
           </div>
 

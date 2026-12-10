@@ -132,6 +132,7 @@ model Provider {
   title              String             @default("Dr.") // "Dr.", "Prof. Dr.", "Assoc. Prof."
   fullName           String
   slug               String             @unique
+  profileImageUrl    String?
   pmcNumber          String?            @unique // Pakistan Medical Commission / PMDC registration
   specialty          String
   subSpecialties     String?

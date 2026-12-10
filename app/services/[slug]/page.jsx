@@ -14,6 +14,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import BookingForm from "@/components/providers/BookingForm";
+import DoctorAvatar from "@/components/providers/DoctorAvatar";
 const { prisma } = require("@/lib/prisma");
 
 export const revalidate = 60;
@@ -38,6 +39,7 @@ export default async function ProviderDetailPage({ params }) {
       id: true,
       title: true,
       fullName: true,
+      profileImageUrl: true,
       slug: true,
       pmcNumber: true,
       specialty: true,
@@ -92,7 +94,9 @@ export default async function ProviderDetailPage({ params }) {
               </div>
             </div>
 
-            <div>
+            <div className="flex items-center gap-4">
+              <DoctorAvatar src={provider.profileImageUrl} name={`${provider.title} ${provider.fullName}`} className="h-24 w-24" />
+              <div>
               <h1 className="text-3xl font-extrabold text-brand-navy">
                 {provider.title} {provider.fullName}
               </h1>
@@ -104,6 +108,7 @@ export default async function ProviderDetailPage({ params }) {
                   Sub-specialties: {provider.subSpecialties}
                 </p>
               )}
+              </div>
             </div>
 
             {/* Qualifications & PMC Number */}

@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import DoctorAvatar from "@/components/providers/DoctorAvatar";
 import {
   Search,
   Stethoscope,
@@ -160,8 +161,9 @@ export default async function DoctorsDirectoryPage({ searchParams }) {
               className="bg-white rounded-3xl p-6 border border-brand-border hover:border-brand-teal/40 hover:shadow-lg transition-all flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+                <div className="flex items-start justify-between gap-3">
+                  <DoctorAvatar src={dr.profileImageUrl} name={`${dr.title} ${dr.fullName}`} className="h-16 w-16" />
+                  <div className="min-w-0 flex-1">
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 mb-2">
                       <ShieldCheck className="w-3 h-3" /> Verified Doctor
                     </span>

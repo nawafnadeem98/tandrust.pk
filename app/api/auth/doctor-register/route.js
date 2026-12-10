@@ -1,4 +1,6 @@
 import crypto from "crypto";
+import path from "path";
+import { mkdir, writeFile } from "fs/promises";
 import { NextResponse } from "next/server";
 const { prisma } = require("@/lib/prisma");
 const { hashPassword, signToken, COOKIE_NAME } = require("@/lib/auth");
@@ -90,6 +92,17 @@ export async function POST(request) {
       return NextResponse.json({ error: "This PMDC registration number is already associated with an application." }, { status: 409 });
     }
 
+    let profileImageUrl = null;
+    const photograph = documents.find((document) => document.type === DOCUMENT_FIELDS.photograph);
+    if (photograph) {
+      const uploadDir = path.join(process.cwd(), "public", "uploads", "doctor-profiles");
+      await mkdir(uploadDir, { recursive: true });
+      const extension = photograph.mimeType === "image/png" ? ".png" : ".jpg";
+      const fileName = `${slug}${extension}`;
+      await writeFile(path.join(uploadDir, fileName), photograph.content);
+      profileImageUrl = `/uploads/doctor-profiles/${fileName}`;
+    }
+
     const passwordHash = await hashPassword(data.password);
     const fullName = data.name.trim();
     const specialty = data.specialty || "General Medicine";
@@ -114,6 +127,7 @@ export async function POST(request) {
           create: {
             fullName,
             slug,
+            profileImageUrl,
             pmcNumber: data.pmdcNumber,
             specialty,
             subSpecialties: doctorType === "SPECIALIST" ? specialty : null,

@@ -13,6 +13,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import HeroSearch from "@/components/ui/HeroSearch";
+import DoctorAvatar from "@/components/providers/DoctorAvatar";
 import {
   AnimatedHeroLeft,
   AnimatedHeroCard,
@@ -267,6 +268,7 @@ export default async function HomePage() {
                 <HoverCard className="h-full">
                   <div className="bg-white rounded-2xl p-5 border border-brand-border h-full flex flex-col justify-between">
                     <div>
+                      <div className="mb-3"><DoctorAvatar src={dr.profileImageUrl} name={`${dr.title} ${dr.fullName}`} className="h-14 w-14" /></div>
                       <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-2">Verified Doctor</span>
                       <h3 className="font-bold text-brand-navy text-sm">{dr.title} {dr.fullName}</h3>
                       <p className="text-xs text-brand-teal font-medium mt-0.5">{dr.specialty}</p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { lookupCurated, lookupHeuristic } from "@/lib/urduDictionary";
+import { lookupCurated } from "@/lib/urduDictionary";
 
 const KEYS = ["tp-ur-cache-v3", "tp-ur-cache-v2", "tp-ur-cache-v1"];
 const SKIP = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "NOSCRIPT", "SVG", "INPUT"]);
@@ -41,7 +41,37 @@ export default function UrduTranslator() {
       while ((node = walker.nextNode())) callback(node);
     };
 
-    const lookup = (english) => lookupCurated(english) || cache[english] || lookupHeuristic(english);
+    const lookup = (english) => lookupCurated(english) || cache[english];
+
+    const pending = new Map();
+    let fetchTimer = null;
+    const queueApiTranslation = (english) => {
+      if (pending.has(english) || cache[english]) return;
+      pending.set(english, true);
+      clearTimeout(fetchTimer);
+      fetchTimer = setTimeout(async () => {
+        const texts = Array.from(pending.keys()).slice(0, 30);
+        texts.forEach((text) => pending.delete(text));
+        try {
+          const response = await fetch("/api/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ texts }),
+          });
+          if (!response.ok) return;
+          const data = await response.json();
+          if (!Array.isArray(data.translations)) return;
+          texts.forEach((text, index) => {
+            const urdu = data.translations[index];
+            if (typeof urdu === "string" && urdu.trim()) cache[text] = urdu;
+          });
+          localStorage.setItem(KEYS[0], JSON.stringify(cache));
+          if (isUrdu()) apply();
+        } catch (_) {
+          // Keep English text visible if translation service is unavailable.
+        }
+      }, 120);
+    };
 
     const apply = () => {
       if (!isUrdu()) return;
@@ -55,7 +85,10 @@ export default function UrduTranslator() {
         if (!needs(english)) return;
 
         const urdu = lookup(english);
-        if (!urdu) return;
+        if (!urdu) {
+          queueApiTranslation(english);
+          return;
+        }
 
         const leading = raw.match(/^\s*/)?.[0] || "";
         const trailing = raw.match(/\s*$/)?.[0] || "";

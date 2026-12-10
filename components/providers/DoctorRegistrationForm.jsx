@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, FileText, Loader2, Lock, Mail, MapPin, Phone, ShieldCheck, User } from "lucide-react";
+import { AlertCircle, ArrowLeft, ArrowRight, Camera, CheckCircle2, Eye, EyeOff, FileText, Loader2, Lock, Mail, MapPin, Phone, ShieldCheck, Trash2, User } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 const { PAKISTAN_CITIES, PAKISTAN_PROVINCES, HEALTHCARE_SPECIALTIES } = require("@/lib/constants");
 
@@ -49,9 +49,35 @@ function DoctorSignupForm({ onBack, locations }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [consentAccurate, setConsentAccurate] = useState(false);
+  const [profilePhoto, setProfilePhoto] = useState(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const handleProfilePhoto = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setPhotoError("Please select a JPG or PNG image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setPhotoError("Profile picture must be 5 MB or smaller.");
+      return;
+    }
+    setProfilePhoto(file);
+    setProfilePhotoPreview(URL.createObjectURL(file));
+    setPhotoError("");
+  };
+
+  const handleRemoveProfilePhoto = () => {
+    setProfilePhoto(null);
+    setProfilePhotoPreview("");
+    setPhotoError("");
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -66,6 +92,7 @@ function DoctorSignupForm({ onBack, locations }) {
       Object.entries({ ...form, city: form.city === "__OTHER__" ? otherCity.trim() : form.city })
         .forEach(([key, value]) => body.append(key, value));
       body.append("consentAccurate", String(consentAccurate));
+      if (profilePhoto) body.append("photograph", profilePhoto);
       const response = await fetch("/api/auth/doctor-register", { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to submit your application.");
@@ -115,6 +142,34 @@ function DoctorSignupForm({ onBack, locations }) {
               <Field label="Hospital / clinic name"><input name="hospitalName" value={form.hospitalName} onChange={updateField} placeholder="Optional" className={inputClass} /></Field>
             </div>
             <p className="text-xs text-brand-muted">PM&amp;DC credentials are checked manually against the official register during review. No automatic PM&amp;DC or OTP verification is available.</p>
+          </section>
+
+          <section className="space-y-4 border-t border-brand-border pt-5">
+            <h2 className="text-base font-bold text-brand-navy">Profile picture</h2>
+            <div className="flex items-center gap-4">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-brand-border bg-brand-mint flex items-center justify-center">
+                {profilePhotoPreview ? (
+                  <img src={profilePhotoPreview} alt="Doctor profile preview" className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-9 w-9 text-brand-teal" />
+                )}
+              </div>
+              <div className="space-y-2">
+                <input id="doctor-signup-photo" type="file" accept="image/jpeg,image/png" onChange={handleProfilePhoto} className="sr-only" />
+                <div className="flex flex-wrap gap-2">
+                  <label htmlFor="doctor-signup-photo" className="cursor-pointer px-3 py-2 bg-brand-bg border border-brand-border rounded-xl text-xs font-bold text-brand-navy flex items-center gap-1.5 hover:bg-brand-mint">
+                    <Camera className="h-3.5 w-3.5" /> Choose photo
+                  </label>
+                  {profilePhoto && (
+                    <button type="button" onClick={handleRemoveProfilePhoto} className="px-3 py-2 border border-red-200 bg-white text-red-700 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                      <Trash2 className="h-3.5 w-3.5" /> Remove
+                    </button>
+                  )}
+                </div>
+                <p className="text-xs text-brand-muted">JPG or PNG, maximum 5 MB.</p>
+                {photoError && <p className="text-xs font-semibold text-red-700">{photoError}</p>}
+              </div>
+            </div>
           </section>
 
           <section className="space-y-4 border-t border-brand-border pt-5">
